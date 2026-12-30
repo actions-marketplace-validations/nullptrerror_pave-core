@@ -2216,6 +2216,9 @@ fixtures! { structure;
     "heading-text-list-unheaded" => "no heading, with a bold single-item list directly above a table and one with a trailing empty list item", headings::list_headings_unheaded;
     "heading-text-list-headed" => "a document with a level-1 heading and two single-item bold list headings above multi-line paragraphs, one with a trailing empty list item", headings::list_headings_in_headed;
     "heading-text-list-controls" => "look-alike lists and table caption that are not list headings: bulleted, URL, colon label, sentence, two-item list, nested list, short follower, and bold paragraph above a table", headings::list_headings_controls;
+    "heading-text-table-title" => "an unheaded document whose body sits inside a Table, leaving a larger bold title paragraph outside the table", headings::table_title;
+    "heading-text-banner-in-part" => "a single Part with a right-aligned bold header above a left-aligned heading, and a full-width paragraph separated by a vertical gap before a bold heading", headings::banner_and_gap_in_part;
+    "heading-text-layout-controls" => "two-column untagged table headers above one-line cells and a bold sentence start wrapping naturally inside one paragraph", headings::layout_controls;
     "heading-text-untagged-other" => "no heading, and lines in large or bold letters that are none: the text of a figure, a term, a source, a date, names, a sentence, a number, a list, and a line above an address", headings::other;
     "heading-text-in-text" => "headings that are in one element with their text: one in a paragraph, and four in a section without other tags", headings::in_text;
     "heading-text-not-in-text" => "bold lines in an element that are no headings: the start of a sentence, its end, a name with its address, a label, the first row of a table without tags, and the first words of an item", headings::not_in_text;
@@ -3106,6 +3109,68 @@ fixtures! { annotations;
         let names = ["undefined", ".", "topmostSubform[0].Page1[0].f1_01[0]", "name"];
         for (index, name) in names.into_iter().enumerate() {
             text_field(&mut d, 600.0 - 40.0 * index as f32, Some(name), true);
+        }
+        d.finish()
+    };
+    "annot-field-placeholders-more" => "form fields whose TU is a default control-type name (DropDownList1, LijstKeuzerondje) or a bare number on a text field (1, [2])", || {
+        let mut d = basic();
+        // 1. Choice field with LiveCycle default DropDownList1
+        let f_ch = d.elem(None, "Form");
+        let ap = d.d.add_object(lopdf::Stream::new(
+            dictionary! { "Type" => "XObject", "Subtype" => "Form", "BBox" => vec![0.into(), 0.into(), 200.into(), 20.into()] },
+            b"/Tx BMC 0 G 0.5 0.5 199 19 re S EMC".to_vec(),
+        ));
+        let w_ch = dictionary! {
+            "Subtype" => "Widget", "FT" => "Ch", "T" => text_string("DropDownList1[0]"),
+            "TU" => text_string("DropDownList1"), "Rect" => rect([72.0, 600.0, 272.0, 620.0]),
+            "F" => 4, "DA" => text_string("/F1 12 Tf 0 g"),
+            "Opt" => vec![text_string("One"), text_string("Two")],
+            "MK" => dictionary! { "BC" => vec![0.into()] }, "AP" => dictionary! { "N" => ap }
+        };
+        let id_ch = d.annot(0, w_ch, Some(f_ch));
+        d.fields.push(id_ch.into());
+        // 2. Radio/button field with Dutch default LijstKeuzerondje
+        let f_btn = d.elem(None, "Form");
+        let w_btn = dictionary! {
+            "Subtype" => "Widget", "FT" => "Btn", "T" => text_string("LijstKeuzerondje[0]"),
+            "TU" => text_string("LijstKeuzerondje"), "Rect" => rect([72.0, 560.0, 92.0, 580.0]),
+            "F" => 4, "MK" => dictionary! { "BC" => vec![0.into()] }, "AP" => dictionary! { "N" => ap }
+        };
+        let id_btn = d.annot(0, w_btn, Some(f_btn));
+        d.fields.push(id_btn.into());
+        // 3 & 4. Text fields with bare numbers "1" and "[2]"
+        text_field(&mut d, 520.0, Some("1"), true);
+        text_field(&mut d, 480.0, Some("[2]"), true);
+        d.finish()
+    };
+    "annot-field-placeholders-controls" => "valid form fields: a button named 1, a text field named 2024, Room [1], Program Requested, and Signature field", || {
+        let mut d = basic();
+        let ap = d.d.add_object(lopdf::Stream::new(
+            dictionary! { "Type" => "XObject", "Subtype" => "Form", "BBox" => vec![0.into(), 0.into(), 200.into(), 20.into()] },
+            b"/Tx BMC 0 G 0.5 0.5 199 19 re S EMC".to_vec(),
+        ));
+        // Button with numeric TU "1" (e.g. rating or keypad button) stays quiet.
+        let f_btn = d.elem(None, "Form");
+        let w_btn = dictionary! {
+            "Subtype" => "Widget", "FT" => "Btn", "T" => text_string("rating_1"),
+            "TU" => text_string("1"), "Rect" => rect([72.0, 600.0, 92.0, 620.0]),
+            "F" => 4, "MK" => dictionary! { "BC" => vec![0.into()] }, "AP" => dictionary! { "N" => ap }
+        };
+        let id_btn = d.annot(0, w_btn, Some(f_btn));
+        d.fields.push(id_btn.into());
+        // Descriptive choice field
+        let f_ch = d.elem(None, "Form");
+        let w_ch = dictionary! {
+            "Subtype" => "Widget", "FT" => "Ch", "T" => text_string("program"),
+            "TU" => text_string("Program Requested"), "Rect" => rect([72.0, 560.0, 272.0, 580.0]),
+            "F" => 4, "DA" => text_string("/F1 12 Tf 0 g"),
+            "Opt" => vec![text_string("One"), text_string("Two")],
+            "MK" => dictionary! { "BC" => vec![0.into()] }, "AP" => dictionary! { "N" => ap }
+        };
+        let id_ch = d.annot(0, w_ch, Some(f_ch));
+        d.fields.push(id_ch.into());
+        for (i, tu) in ["2024", "Room [1]", "Signature field"].into_iter().enumerate() {
+            text_field(&mut d, 520.0 - 40.0 * i as f32, Some(tu), true);
         }
         d.finish()
     };

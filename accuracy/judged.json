@@ -92,7 +92,11 @@
       {"file":"codeforamerica/vita-min/app/lib/pdfs/md502SU-TY2024.pdf","page":1,"bounds":[210,685,225,708],"is":"right"},
       {"file":"SuffolkLITLab/massaccess/html_output/2020-10-31_22.43/pdfs/Notice_of_Limited_Appearance.pdf","page":1,"bounds":[126,351,436,375],"element":"Document/Page/Sect[2]/Div[16]/Form","is":"right"},
       {"file":"SuffolkLITLab/massaccess/html_output/2021-07-20_30.00/pdfs/Motion_to_Dismiss_CRA_JV.pdf","page":1,"bounds":[449,730,579,750],"element":"Document/Page/Sect[3]/Sect/Div[2]/Form","is":"right"},
-      {"file":"codeforamerica/vita-min/app/lib/pdfs/md502SU-TY2024.pdf","page":1,"bounds":[210,648,225,671],"is":"right"}
+      {"file":"codeforamerica/vita-min/app/lib/pdfs/md502SU-TY2024.pdf","page":1,"bounds":[210,648,225,671],"is":"right"},
+      {"file":"codeforamerica/vita-min/app/lib/pdfs/mdEL101-TY2023.pdf","page":1,"bounds":[483,528,555,543],"is":"right"},
+      {"file":"Hopding/pdf-lib/assets/pdfs/sample_form.pdf","page":1,"bounds":[339,377,582,391],"is":"right"},
+      {"file":"mozilla/pdf.js/test/pdfs/annotation-button-widget.pdf","page":1,"bounds":[21,652,31,662],"element":"Document/Page/Sect/Sect[1]/Div[1]/Form","is":"right"},
+      {"file":"apache/tika/tika-parsers/tika-parsers-standard/tika-parsers-standard-modules/tika-parser-pdf-module/src/test/resources/test-documents/testPDF_XFA_govdocs1_258578.pdf","page":1,"bounds":[53,377,216,393],"element":"Document/Article/Story[6]/NormalParagraphStyle[10]/Span[1]/Form","is":"right"}
     ],
     "header-cells/contradictory-scope": [
       {"file":"GSA/Assets.Section508.gov/assets/files/assessment/2019-2023/2020 Autumn Section 508 Program Maturity Report - Executive Summary.pdf","page":18,"bounds":[76,303,135,314],"element":"Document/Slide[17]/Table/TR[1]/TH[1]","is":"wrong","why":"The cell above the names of the rows, and its `/Scope` is right. The mistake is in the last cell of the row, which is a `TD`."}
@@ -164,7 +168,9 @@
       {"file":"mozilla/pdf.js/test/pdfs/issue9972-3.pdf","page":1,"bounds":[9,633,134,643],"element":"Part/P[1]","is":"right"},
       {"file":"GSA/Assets.Section508.gov/assets/files/Using-DevTools-for-Manual-Accessibility-Inspection-2024-AUG-ITACM.pdf","page":44,"bounds":[73,250,174,282],"element":"Document/P[56]","is":"unclear","why":"A word above the answer on a slide. It could be a heading, and also a label."},
       {"file":"WorldHealthOrganization/who-iris/uploads/9789240101197-eng/9789240101197-eng.pdf","page":45,"bounds":[43,330,150,344],"element":"Document/Article/Story[585]/Callout_box","is":"right"},
-      {"file":"alphagov/government-service-design-manual/service-manual/assets/documents/print-forms/template-form.pdf","page":5,"bounds":[62,259,114,272],"element":"Document/Article/Story[39]/Form_panel[2]","is":"wrong","why":"The label of a check box, with an explanation below it."}
+      {"file":"alphagov/government-service-design-manual/service-manual/assets/documents/print-forms/template-form.pdf","page":5,"bounds":[62,259,114,272],"element":"Document/Article/Story[39]/Form_panel[2]","is":"wrong","why":"The label of a check box, with an explanation below it."},
+      {"file":"Hopding/pdf-lib/assets/pdfs/examples/modify_document.pdf","page":1,"bounds":[36,689,157,703],"element":"Document/Part[2]/Part","is":"right"},
+      {"file":"Hopding/pdf-lib/assets/pdfs/with_update_sections.pdf","page":1,"bounds":[251,205,369,222],"element":"Document/Part[2]/Part","is":"right"}
     ],
     "heading-text/paragraph": [
       {"file":"UglyToad/PdfPig/src/UglyToad.PdfPig.Tests/Integration/Documents/iron-ore-q2-q3-2013.pdf","page":7,"bounds":[34,67,477,136],"element":"Document/Article/Story[4]/NormalParagraphStyle/H3","is":"right"},
