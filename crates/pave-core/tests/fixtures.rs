@@ -2134,6 +2134,37 @@ fn a_document_without_headings_shows_its_untagged_ones() {
         contexts("heading-text/in-list", name),
         [(1, "\"2. When to water it\" is bold".to_string())]
     );
+    assert_eq!(
+        contexts("heading-text/in-paragraph", "heading-text-list-unheaded"),
+        [(
+            1,
+            "\"Procurement guide\" is larger than most of the text".to_string()
+        )]
+    );
+    assert_eq!(
+        contexts("heading-text/in-list", "heading-text-list-unheaded"),
+        [
+            (1, "\"F. Use of Competition\" is bold".to_string()),
+            (
+                1,
+                "\"5.3 Irreversible Commitment of Resources\" is bold".to_string()
+            ),
+        ]
+    );
+    assert_eq!(
+        contexts("heading-text/in-list", "heading-text-list-headed"),
+        [
+            (
+                1,
+                "\"4. What activities will these funds support?\" is bold".to_string()
+            ),
+            (1, "\"I. Overview\" is bold".to_string()),
+        ]
+    );
+    assert_eq!(
+        findings_of("heading-text", "heading-text-list-controls"),
+        []
+    );
     let other = "heading-text-untagged-other";
     assert_eq!(contexts("heading-text/in-paragraph", other), []);
     assert_eq!(contexts("heading-text/in-list", other), []);
@@ -2628,6 +2659,73 @@ fn a_reversed_reading_order_is_a_warning() {
     assert_eq!(report.results.wcag.status, "warning");
     assert_eq!(report.results.pdfua.status, "warning");
     assert!(findings_of("reading-order", "reading-order-other").is_empty());
+}
+
+/// Form fields tagged before their labels or stacked bottom-to-top are warnings pointing to the
+/// first affected Form element (ISO 14289-1, 7.2; WCAG 2.2, 1.3.2).
+#[test]
+fn form_fields_out_of_order_are_a_warning() {
+    let name = "reading-order-form-fields";
+    let before = listed("reading-order/fields-before-labels", name);
+    assert_eq!(
+        before
+            .iter()
+            .map(|p| (
+                p["pageNumber"].as_i64().unwrap(),
+                p["context"].as_str().unwrap().to_string(),
+                p["element"]["path"].as_str().unwrap().to_string(),
+            ))
+            .collect::<Vec<_>>(),
+        [
+            (
+                1,
+                "3 fields are read before their labels, starting with \"First name\" before \"*First name:\"".to_string(),
+                "Document/P[1]/Form".to_string(),
+            ),
+            (
+                2,
+                "3 fields are read before their labels, starting with \"Street\" before \"STREET ADDRESS\"".to_string(),
+                "Document/P[5]/Form".to_string(),
+            ),
+        ]
+    );
+    assert_eq!(whole(&before[0])[0..2], [1, 72]);
+
+    let upwards = listed("reading-order/fields-upwards", name);
+    assert_eq!(
+        upwards
+            .iter()
+            .map(|p| (
+                p["pageNumber"].as_i64().unwrap(),
+                p["context"].as_str().unwrap().to_string(),
+                p["element"]["path"].as_str().unwrap().to_string(),
+            ))
+            .collect::<Vec<_>>(),
+        [
+            (
+                3,
+                "4 fields in a column are read from the bottom to the top, starting from \"Room 4\" to \"Room 3\"".to_string(),
+                "Document/P[11]/Form".to_string(),
+            ),
+            (
+                4,
+                "3 fields in a column are read from the bottom to the top, starting from \"Slot 3\" to \"Slot 2\"".to_string(),
+                "Document/P[15]/Form".to_string(),
+            ),
+        ]
+    );
+    assert_eq!(whole(&upwards[0]), [3, 180, 560, 300, 668]);
+
+    let report = Scanner::scan_bytes(&build(name), name, None).expect("scan");
+    assert_eq!(report.results.wcag.status, "warning");
+    assert_eq!(report.results.pdfua.status, "warning");
+
+    // Valid look-alike controls emit zero reading-order findings and pass PDF/UA and WCAG.
+    let controls = "reading-order-form-controls";
+    assert!(findings_of("reading-order", controls).is_empty());
+    let control_report = Scanner::scan_bytes(&build(controls), controls, None).expect("scan");
+    assert_eq!(control_report.results.pdfua.status, "passed");
+    assert_eq!(control_report.results.wcag.status, "passed");
 }
 
 /// The page and the context of each place with a finding.
