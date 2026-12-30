@@ -2511,6 +2511,52 @@ fixtures! { structure;
         }
         d.finish()
     };
+    "list-tagging-nested-list" => "an L element wrapping an inner L with no list items of its own, and an L element whose nested L appears before its first LI", || {
+        let mut d = basic();
+        let outer1 = d.elem(None, "L");
+        d.set(outer1, "A", list_numbering("Decimal"));
+        let inner1 = labelled_list(&mut d, Some(outer1), 650.0, &["1.", "2."]);
+        d.set(inner1, "A", list_numbering("Decimal"));
+        d.para(None, 0, 595.0, "Ordinary paragraph separating the two lists.");
+        let outer2 = d.elem(None, "L");
+        d.set(outer2, "A", list_numbering("Decimal"));
+        let inner2 = labelled_list(&mut d, Some(outer2), 560.0, &["a.", "b."]);
+        d.set(inner2, "A", list_numbering("LowerAlpha"));
+        let li = d.elem(Some(outer2), "LI");
+        let lbl = d.elem(Some(li), "Lbl");
+        d.text(lbl, 0, 72.0, 520.0, 12.0, "1.");
+        let body = d.elem(Some(li), "LBody");
+        d.text(body, 0, 92.0, 520.0, 12.0, "Top-level item after orphan nested list.");
+        d.finish()
+    };
+    "list-tagging-nested-list-controls" => "canonical nested list inside LI/LBody and an ISO/TS 32005 Use Case 1 nested L following an LI item", || {
+        let mut d = basic();
+        let l1 = d.elem(None, "L");
+        d.set(l1, "A", list_numbering("Decimal"));
+        let li1 = d.elem(Some(l1), "LI");
+        let lbl1 = d.elem(Some(li1), "Lbl");
+        d.text(lbl1, 0, 72.0, 660.0, 12.0, "1.");
+        let body1 = d.elem(Some(li1), "LBody");
+        d.text(body1, 0, 92.0, 660.0, 12.0, "Parent item with canonical sub-list.");
+        let sub1 = labelled_list(&mut d, Some(body1), 640.0, &["a.", "b."]);
+        d.set(sub1, "A", list_numbering("LowerAlpha"));
+        d.para(None, 0, 590.0, "Paragraph separating the two control lists.");
+        let l2 = d.elem(None, "L");
+        d.set(l2, "A", list_numbering("Decimal"));
+        let li2 = d.elem(Some(l2), "LI");
+        let lbl2 = d.elem(Some(li2), "Lbl");
+        d.text(lbl2, 0, 72.0, 560.0, 12.0, "1.");
+        let body2 = d.elem(Some(li2), "LBody");
+        d.text(body2, 0, 92.0, 560.0, 12.0, "Vegetables");
+        let sub2 = labelled_list(&mut d, Some(l2), 540.0, &["a.", "b."]);
+        d.set(sub2, "A", list_numbering("LowerAlpha"));
+        let li3 = d.elem(Some(l2), "LI");
+        let lbl3 = d.elem(Some(li3), "Lbl");
+        d.text(lbl3, 0, 72.0, 500.0, 12.0, "2.");
+        let body3 = d.elem(Some(li3), "LBody");
+        d.text(body3, 0, 92.0, 500.0, 12.0, "Fruits");
+        d.finish()
+    };
     "list-tagging-split" => "a list with the labels 1. and 2. and right after it a list with the labels 3. and 4.", || {
         let mut d = basic(); for (y, labels) in [(620.0, ["1.", "2."]), (580.0, ["3.", "4."])] { let l = labelled_list(&mut d, None, y, &labels); d.set(l, "A", list_numbering("Decimal")); } d.finish()
     };
@@ -6240,6 +6286,54 @@ fixtures! { place;
     "reading-order-row-blocks" => "two pages with side-by-side non-table blocks tagged out of left-to-right order: four fee cards, a three-part banner, and three step blocks on a /Rotate 90 page", reading_order::row_blocks;
     "reading-order-row-blocks-controls" => "valid look-alike horizontal block layouts: LTR row, pure monotonic RTL row, two-column wrapped rows, right infobox beside NonStruct runs in one P, and tall sidebar between stacked column paragraphs", reading_order::row_blocks_controls;
     "reading-order-across" => "two columns that are tagged across: each row of the page as a paragraph, and all rows as one paragraph", reading_order::across_columns;
+    "reading-order-across-three" => "three side-by-side contact columns tagged line by line across paragraphs instead of column by column", || {
+        let mut d = basic();
+        for (y, cols) in [
+            (660.0, ["Alice Rivera", "Brian Patel", "Clara Gomez"]),
+            (644.0, ["Program Lead", "Program Lead", "Program Lead"]),
+            (628.0, ["555-0101 (office)", "555-0102 (office)", "555-0103 (office)"]),
+            (612.0, ["alice@example.org", "brian@example.org", "clara@example.org"]),
+        ] {
+            let p = d.elem(None, "P");
+            d.text(p, 0, 60.0, y, 12.0, cols[0]);
+            d.text(p, 0, 230.0, y, 12.0, cols[1]);
+            d.text(p, 0, 400.0, y, 12.0, cols[2]);
+        }
+        d.finish()
+    };
+    "reading-order-across-three-controls" => "valid three-part rows that must stay quiet: numeric table rows, yes/no question rows with fill-in blanks, and two-row signatures", || {
+        let mut d = basic();
+        for (y, cols) in [
+            (660.0, ["Apples", "10", "20"]),
+            (644.0, ["Oranges", "15", "25"]),
+            (628.0, ["Pears", "12", "18"]),
+        ] {
+            let p = d.elem(None, "P");
+            d.text(p, 0, 60.0, y, 12.0, cols[0]);
+            d.text(p, 0, 230.0, y, 12.0, cols[1]);
+            d.text(p, 0, 360.0, y, 12.0, cols[2]);
+        }
+        for (y, cols) in [
+            (580.0, ["Did you complete the morning review?", "yes", "notes: _____"]),
+            (564.0, ["Did you complete the evening review?", "no", "notes: _____"]),
+            (548.0, ["Did you sign the log before leaving?", "yes", "notes: _____"]),
+        ] {
+            let p = d.elem(None, "P");
+            d.text(p, 0, 60.0, y, 12.0, cols[0]);
+            d.text(p, 0, 320.0, y, 12.0, cols[1]);
+            d.text(p, 0, 400.0, y, 12.0, cols[2]);
+        }
+        for (y, cols) in [
+            (500.0, ["Alice Rivera", "Brian Patel", "Clara Gomez"]),
+            (484.0, ["Program Lead", "Program Lead", "Program Lead"]),
+        ] {
+            let p = d.elem(None, "P");
+            d.text(p, 0, 60.0, y, 12.0, cols[0]);
+            d.text(p, 0, 230.0, y, 12.0, cols[1]);
+            d.text(p, 0, 400.0, y, 12.0, cols[2]);
+        }
+        d.finish()
+    };
     "reading-order-across-other" => "rows with a gap that are read across for a good reason: names with their values, chapters with their pages, two lines for signatures, gaps that are not below each other, and rows far from each other; two columns in a good order", reading_order::beside_each_other;
     "reading-order-in-paragraph" => "paragraphs whose parts are in the wrong order: a line after the one below it, also on a page with /Rotate 90, and words of a line that come from its end to its start, also in a line that is slanted", paragraphs::wrong_order;
     "reading-order-in-paragraph-other" => "paragraphs in a good order: with a large initial letter, a raised number, a second column, single characters that go up the page, and Hebrew letters from the right to the left", paragraphs::right_order;

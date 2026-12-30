@@ -3127,6 +3127,15 @@ fn columns_that_are_read_across_are_a_warning() {
     let report = Scanner::scan_bytes(&build(name), name, None).expect("scan");
     assert_eq!(report.results.wcag.status, "warning");
     assert_eq!(contexts(id, "reading-order-across-other"), []);
+    assert_eq!(
+        contexts(id, "reading-order-across-three"),
+        [(
+            1,
+            "4 lines go on after a gap, the first from \"Alice Rivera\" to \"Brian Patel\""
+                .to_string()
+        )]
+    );
+    assert_eq!(contexts(id, "reading-order-across-three-controls"), []);
     for name in ["reading-order-other", "reading-order-in-paragraph-other"] {
         assert_eq!(contexts(id, name), [], "{name}");
     }
@@ -3728,12 +3737,35 @@ fn lists_that_are_not_tagged_as_one_are_found() {
     ];
     let expected = expected.map(|(id, context)| (id.to_string(), context.to_string()));
     assert_eq!(findings_of("list-tagging", name), expected);
+    let nested_report = Scanner::scan_bytes(
+        &build("list-tagging-nested-list"),
+        "list-tagging-nested-list",
+        None,
+    )
+    .expect("scan");
+    let nested_contexts: Vec<&str> = nested_report
+        .issues
+        .iter()
+        .find(|i| i.id == "list-tagging/nested-list")
+        .expect("nested-list issue")
+        .occurrences
+        .iter()
+        .filter_map(|o| o.context.as_deref())
+        .collect();
+    assert_eq!(
+        nested_contexts,
+        vec![
+            "List is wrapped directly inside an L element that has no list items",
+            "Nested list appears directly inside L before any LI element",
+        ]
+    );
     for name in [
         "struct-list-ok",
         "list-numbering-ok",
         "list-tagging-ok",
         "list-tagging-other-bullets",
         "list-tagging-in-paragraph-controls",
+        "list-tagging-nested-list-controls",
     ] {
         assert_eq!(findings_of("list-tagging", name), [], "{name}");
     }
