@@ -3639,6 +3639,36 @@ fixtures! { text;
         }
         d.finish()
     };
+    "text-alt-placeholders-more" => "Figures with generic graphic-type placeholders (Chart, Diagram, Thumbnail Image, Cattura10) and spaced image file names", || {
+        let mut d = basic();
+        let texts = [
+            "Chart",
+            "Diagram",
+            "Thumbnail Image",
+            "Cattura10",
+            "Screenshot 2026-01-01 at 10.00.00.png",
+            "quarterly results (2).jpg",
+        ];
+        for (text, y) in texts.into_iter().zip([620.0, 530.0, 440.0, 350.0, 260.0, 170.0]) {
+            d.figure(None, 0, 72.0, y, Some(text));
+        }
+        d.finish()
+    };
+    "text-alt-placeholders-controls" => "valid Figures with descriptive alt text mentioning charts, diagrams, logos, bullets, or file extensions in prose", || {
+        let mut d = basic();
+        let texts = [
+            "Chart of quarterly sales",
+            "Diagram showing the three steps",
+            "Logo",
+            "bullet",
+            "Seal",
+            "Dialog box prompting the user to save the exported chart image as report.png",
+        ];
+        for (text, y) in texts.into_iter().zip([620.0, 530.0, 440.0, 350.0, 260.0, 170.0]) {
+            d.figure(None, 0, 72.0, y, Some(text));
+        }
+        d.finish()
+    };
     "text-actualtext-gibberish" => "a Span whose ActualText is letters in no language", || {
         let mut d = basic(); let p = d.elem(None, "P"); let s = d.elem(Some(p), "Span"); d.set(s, "ActualText", text_string("xqzv bnmt kplr"));
         d.text(s, 0, 72.0, 620.0, 12.0, "Text"); d.finish()
@@ -6164,6 +6194,8 @@ fixtures! { place;
     "reading-order-table-controls" => "valid look-alike tables: a standard LTR table with trailing spaces and an empty cell, a pure monotonic right-to-left table, a two-column table, a wrapped two-line TR, and a nested table", reading_order::table_controls;
     "reading-order-list-items" => "three pages of lists whose items jump upwards in the same column: an item read after a sibling's lower nested sub-list, swapped middle items, and swapped items on a page with /Rotate 90", reading_order::list_items;
     "reading-order-list-controls" => "valid look-alike lists: ordered nested list, two-column list, horizontal inline list, full-width opener with column siblings, and multi-page list", reading_order::list_controls;
+    "reading-order-row-blocks" => "two pages with side-by-side non-table blocks tagged out of left-to-right order: four fee cards, a three-part banner, and three step blocks on a /Rotate 90 page", reading_order::row_blocks;
+    "reading-order-row-blocks-controls" => "valid look-alike horizontal block layouts: LTR row, pure monotonic RTL row, two-column wrapped rows, right infobox beside NonStruct runs in one P, and tall sidebar between stacked column paragraphs", reading_order::row_blocks_controls;
     "reading-order-across" => "two columns that are tagged across: each row of the page as a paragraph, and all rows as one paragraph", reading_order::across_columns;
     "reading-order-across-other" => "rows with a gap that are read across for a good reason: names with their values, chapters with their pages, two lines for signatures, gaps that are not below each other, and rows far from each other; two columns in a good order", reading_order::beside_each_other;
     "reading-order-in-paragraph" => "paragraphs whose parts are in the wrong order: a line after the one below it, also on a page with /Rotate 90, and words of a line that come from its end to its start, also in a line that is slanted", paragraphs::wrong_order;

@@ -2977,6 +2977,56 @@ fn list_items_out_of_order_are_a_warning() {
 }
 
 #[test]
+fn row_blocks_out_of_order_are_a_warning() {
+    let name = "reading-order-row-blocks";
+    let found = listed("reading-order/row-blocks", name);
+    assert_eq!(
+        found
+            .iter()
+            .map(|p| (
+                p["pageNumber"].as_i64().unwrap(),
+                p["context"].as_str().unwrap().to_string(),
+                p["element"]["path"].as_str().unwrap().to_string(),
+            ))
+            .collect::<Vec<_>>(),
+        [
+            (
+                1,
+                "\"Per purchase$0\" is read after \"Cash reload$3.99\", which is to its right"
+                    .to_string(),
+                "Document/Sect[3]/P".to_string(),
+            ),
+            (
+                1,
+                "\"Individual Income Tax Return\" is read after \"2026\", which is to its right"
+                    .to_string(),
+                "Document/Div[3]/P".to_string(),
+            ),
+            (
+                2,
+                "\"1. Plan\" is read after \"3. Deploy\", which is to its right".to_string(),
+                "Document/P[2]".to_string(),
+            ),
+        ]
+    );
+
+    let report = Scanner::scan_bytes(&build(name), name, None).expect("scan");
+    let issue = report
+        .issues
+        .iter()
+        .find(|i| i.id == "reading-order/row-blocks")
+        .expect("reading-order/row-blocks issue");
+    assert_eq!(issue.status, "warning");
+    assert_eq!(issue.standards, ["pdfua", "wcag"]);
+
+    let controls = "reading-order-row-blocks-controls";
+    assert!(findings_of("reading-order", controls).is_empty());
+    let control_report = Scanner::scan_bytes(&build(controls), controls, None).expect("scan");
+    assert_eq!(control_report.results.pdfua.status, "passed");
+    assert_eq!(control_report.results.wcag.status, "passed");
+}
+
+#[test]
 fn combined_notes_in_one_element_are_a_warning() {
     let name = "note-text-several";
     let found = listed("note-text/several", name);
@@ -6584,6 +6634,33 @@ fn placeholders_are_no_descriptions() {
         ]
     );
     assert_eq!(
+        contexts("alt-quality/placeholder", "text-alt-placeholders-more"),
+        [
+            "The text is \"Chart\"",
+            "The text is \"Diagram\"",
+            "The text is \"Thumbnail Image\"",
+            "The text is \"Cattura10\"",
+        ]
+    );
+    assert_eq!(
+        contexts("alt-quality/looks-generated", "text-alt-placeholders-more"),
+        [
+            "The text is \"Screenshot 2026-01-01 at 10.00.00.png\"",
+            "The text is \"quarterly results (2).jpg\"",
+        ]
+    );
+    assert_eq!(
+        contexts("alt-quality/placeholder", "text-alt-placeholders-controls"),
+        Vec::<String>::new()
+    );
+    assert_eq!(
+        contexts(
+            "alt-quality/looks-generated",
+            "text-alt-placeholders-controls"
+        ),
+        Vec::<String>::new()
+    );
+    assert_eq!(
         contexts("field-name-quality/placeholder", "annot-field-placeholders"),
         [
             "The name is \"undefined\"",
@@ -6612,6 +6689,8 @@ fn placeholders_are_no_descriptions() {
     );
     for name in [
         "text-alt-placeholders",
+        "text-alt-placeholders-more",
+        "text-alt-placeholders-controls",
         "annot-field-placeholders",
         "annot-field-placeholders-more",
         "annot-field-placeholders-controls",
