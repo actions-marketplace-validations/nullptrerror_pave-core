@@ -7,7 +7,7 @@ TrueType box font (`crates/pave-core/tests/fixture_suite/font.rs`).
 No third-party or external documents are included. Golden reports in
 `fixtures/golden/` are generated directly by `pave-core`.
 
-Total fixtures: **602**
+Total fixtures: **606**
 
 | Fixture | Source | Licence | Maker | Description |
 | --- | --- | --- | --- | --- |
@@ -357,6 +357,8 @@ Total fixtures: **602**
 | `pdfs/page-tree-no-pages.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | Page tree without entries: no content can be checked, so the document must not pass (ISO 32000-1, 7.7.3.2) |
 | `pdfs/page-tree-untyped-nodes.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | Page and page tree node without /Type are checked like others, as viewers show them (ISO 32000-1, Tables 29 and 30) |
 | `pdfs/pages-tree-cycle.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | Cyclic /Pages node referencing itself in /Kids terminates without duplicating pages (ISO 32000-1, 7.7.3.2) |
+| `pdfs/paragraph-text-in-table-controls.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | valid look-alike table cells: multi-line TH, adjacent rows whose cells must not pair, non-sentence citation lists, and separate complete P elements |
+| `pdfs/paragraph-text-in-table.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | table data cells with a sentence split across P elements and cells holding two paragraphs in a single P or directly in a TD |
 | `pdfs/paragraph-text-one.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | elements with one paragraph: a sentence that goes on or has no end before a larger distance, lines with the same or nearly the same distance, only three lines, and a note in smaller type |
 | `pdfs/paragraph-text-other.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | paragraphs that do not go on: sentences that end, labels, short lines, a word between boxes, web addresses, an index, columns, and texts far below, in another size and in another part |
 | `pdfs/paragraph-text-several-in-parts.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | texts of several paragraphs in other elements than P: in a Sect, in a type that is not standard and goes on on the next page, in an LBody with a raised number, and in a Div with Japanese text |
@@ -390,6 +392,8 @@ Total fixtures: **602**
 | `pdfs/reading-order-in-paragraph.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | paragraphs whose parts are in the wrong order: a line after the one below it, also on a page with /Rotate 90, and words of a line that come from its end to its start, also in a line that is slanted |
 | `pdfs/reading-order-other.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | pages with columns, a box in the margin, a footer that comes first, a table, four boxes, and lines that run up the page, all in a good order |
 | `pdfs/reading-order-sidebar.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | margin text read between later paragraphs on pages 1 and 2, and six plausible orders or layouts including a break for a figure |
+| `pdfs/reading-order-table-cells.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | two pages of tables whose rows tag cells out of left-to-right order: a last header tagged first, a last cell tagged after the first, a cell with a nested Span and border drawing, and a rotated table on a page with /Rotate 90 |
+| `pdfs/reading-order-table-controls.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | valid look-alike tables: a standard LTR table with trailing spaces and an empty cell, a pure monotonic right-to-left table, a two-column table, a wrapped two-line TR, and a nested table |
 | `pdfs/reading-order-upwards.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | three pages whose tags lead from the bottom to the top: a heading with paragraphs, a list, and lines on a page with /Rotate 90 |
 | `pdfs/right-addresses.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | web addresses in a text: one with a link that has no tag, a namespace in a piece of code, and two that follow other words without a blank, on the next line and after a gap |
 | `pdfs/right-contents-of-captions.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | a list of figures: two entries lead to their caption, which is a P below a heading with nearly the same words, and one of them has a word more; the last one leads to the caption instead of the heading |

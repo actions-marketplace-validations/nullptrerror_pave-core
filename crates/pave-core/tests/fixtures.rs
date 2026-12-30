@@ -2850,6 +2850,58 @@ fn form_fields_out_of_order_are_a_warning() {
     assert_eq!(control_report.results.wcag.status, "passed");
 }
 
+/// Table rows whose cells jump backwards from right to left in tag order are warnings pointing to
+/// the first jumped-back cell in each affected row (ISO 14289-1, 7.2; WCAG 2.2, 1.3.2).
+#[test]
+fn table_cells_out_of_order_are_a_warning() {
+    let name = "reading-order-table-cells";
+    let found = listed("reading-order/table-cells", name);
+    assert_eq!(
+        found
+            .iter()
+            .map(|p| (
+                p["pageNumber"].as_i64().unwrap(),
+                p["context"].as_str().unwrap().to_string(),
+                p["element"]["path"].as_str().unwrap().to_string(),
+            ))
+            .collect::<Vec<_>>(),
+        [
+            (
+                1,
+                "\"Item\" is read after \"Notes\", which is to its right".to_string(),
+                "Document/Table[1]/TR[1]/TH[2]".to_string(),
+            ),
+            (
+                1,
+                "\"85\" is read after \"Cold store\", which is to its right".to_string(),
+                "Document/Table[1]/TR[3]/TD[3]".to_string(),
+            ),
+            (
+                1,
+                "\"60\" is read after \"Local\", which is to its right".to_string(),
+                "Document/Table[1]/TR[4]/TD[3]".to_string(),
+            ),
+            (
+                2,
+                "\"42\" is read after \"Open\", which is to its right".to_string(),
+                "Document/Table[2]/TR[2]/TD[3]".to_string(),
+            ),
+        ]
+    );
+    assert_eq!(whole(&found[0])[0..2], [1, 72]);
+
+    let report = Scanner::scan_bytes(&build(name), name, None).expect("scan");
+    assert_eq!(report.results.wcag.status, "warning");
+    assert_eq!(report.results.pdfua.status, "warning");
+
+    // Valid look-alike controls emit zero reading-order findings and pass PDF/UA and WCAG.
+    let controls = "reading-order-table-controls";
+    assert!(findings_of("reading-order", controls).is_empty());
+    let control_report = Scanner::scan_bytes(&build(controls), controls, None).expect("scan");
+    assert_eq!(control_report.results.pdfua.status, "passed");
+    assert_eq!(control_report.results.wcag.status, "passed");
+}
+
 /// The page and the context of each place with a finding.
 fn contexts(id: &str, name: &str) -> Vec<(i64, String)> {
     let about = |place: &serde_json::Value| {
@@ -2941,6 +2993,49 @@ fn several_paragraphs_in_one_element_are_a_warning() {
     let name = "paragraph-text-several";
     assert_eq!(contexts("paragraph-text/several", name), expected);
     assert_eq!(findings_of("paragraph-text", "paragraph-text-one"), []);
+}
+
+/// Split sentences and merged paragraphs inside table data cells (`TD`) are warnings, isolated per
+/// cell so adjacent rows and `TH` headers do not trigger false positives.
+#[test]
+fn paragraphs_inside_table_cells_are_checked() {
+    let name = "paragraph-text-in-table";
+    assert_eq!(
+        contexts("paragraph-text/split", name),
+        [
+            (
+                1,
+                "The next paragraph goes on with \"consider whether the role carries inherent authority beyond the job\""
+                    .to_string(),
+            ),
+            (
+                1,
+                "The next paragraph goes on with \"title in everyday work.\"".to_string(),
+            ),
+        ]
+    );
+    assert_eq!(
+        contexts("paragraph-text/several", name),
+        [
+            (
+                1,
+                "Another paragraph starts with \"Document authentication checks security features such as\""
+                    .to_string(),
+            ),
+            (
+                1,
+                "Another paragraph starts with \"Evidence falls into foundational and supporting records\""
+                    .to_string(),
+            ),
+        ]
+    );
+
+    let controls = "paragraph-text-in-table-controls";
+    assert_eq!(findings_of("paragraph-text", controls), []);
+    assert_eq!(findings_of("reading-order", controls), []);
+    let report = Scanner::scan_bytes(&build(controls), controls, None).expect("scan");
+    assert_eq!(report.results.pdfua.status, "passed");
+    assert_eq!(report.results.wcag.status, "passed");
 }
 
 /// The same in other elements than P: each page of an element has one place at most.
