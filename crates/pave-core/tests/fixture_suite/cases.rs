@@ -2395,6 +2395,29 @@ fixtures! { structure;
         }
         d.finish()
     };
+    "list-numbering-o-bullet" => "two lists with repeated hollow-circle 'o' labels in Lbl: one with ListNumbering=LowerAlpha and one with ListNumbering=Disc (ISO 32000-1, Table 347)", || {
+        let mut d = basic();
+        for (y, style) in [(620.0, "LowerAlpha"), (560.0, "Disc")] {
+            let list = labelled_list(&mut d, None, y, &["o", "o"]);
+            d.set(list, "A", list_numbering(style));
+        }
+        d.finish()
+    };
+    "list-numbering-o-bullet-controls" => "valid lists with 'o' labels: single item under LowerAlpha, alphabetical o/p sequence, Circle/Unordered/unattributed 'o' bullets, and punctuated 'o.' labels", || {
+        let mut d = basic();
+        let single = labelled_list(&mut d, None, 660.0, &["o"]);
+        d.set(single, "A", list_numbering("LowerAlpha"));
+        let alpha = labelled_list(&mut d, None, 620.0, &["o", "p"]);
+        d.set(alpha, "A", list_numbering("LowerAlpha"));
+        let circle = labelled_list(&mut d, None, 560.0, &["o", "o"]);
+        d.set(circle, "A", list_numbering("Circle"));
+        let unordered = labelled_list(&mut d, None, 500.0, &["o", "o"]);
+        d.set(unordered, "A", list_numbering("Unordered"));
+        let _unattributed = labelled_list(&mut d, None, 440.0, &["o", "o"]);
+        let punctuated = labelled_list(&mut d, None, 380.0, &["o.", "o."]);
+        d.set(punctuated, "A", list_numbering("LowerAlpha"));
+        d.finish()
+    };
     "list-labels-in-body" => "a list whose items start with 1. and 2. and a list whose items start with a bullet, all in the LBody elements (ISO 32000-1, Table 336)", || {
         let mut d = basic();
         let list = d.elem(None, "L");
@@ -6154,6 +6177,32 @@ fixtures! { place;
     "paragraph-text-in-table-controls" => "valid look-alike table cells: multi-line TH, adjacent rows whose cells must not pair, non-sentence citation lists, and separate complete P elements", paragraphs::in_table_controls;
     "note-text-several" => "single Note elements holding multiple consecutive footnotes: superscript notes with a trailing blank paragraph, a multi-page Endnote spanning two pages, and plain-size punctuated notes", notes::several;
     "note-text-controls" => "valid single-note look-alikes: single note, multi-paragraph note, separated Notes, Note with explicit Lbl and sub-list, numbered sub-lists inside a note, unnumbered intro, years, and numeric prose", notes::controls;
+    "decorative-text" => "decorative lines of repeated underscores and dashes, an inline underscore fill-in blank, and both inline and standalone dot leaders tagged as text", || {
+        let mut d = basic();
+        d.para(None, 0, 680.0, "____________________");
+        d.para(None, 0, 650.0, "--------------------");
+        d.para(None, 0, 620.0, "Signature: ________________");
+        d.para(None, 0, 590.0, "1. Overview . . . . . . . . . . 4");
+        d.para(None, 0, 560.0, "..............");
+        d.finish()
+    };
+    "decorative-text-controls" => "valid look-alikes for decorative text: repeated punctuation in Code and Artifact, an element with ActualText replacement, short rules, equals banners, normal ellipses, and multi-line ellipses", || {
+        let mut d = basic();
+        let code = d.elem(None, "Code");
+        d.text(code, 0, 72.0, 680.0, 12.0, "________________");
+        d.text(code, 0, 72.0, 662.0, 12.0, "................");
+        d.artifact_text(0, 72.0, 640.0, "________________");
+        d.artifact_text(0, 72.0, 622.0, ". . . . . . . . . .");
+        let replaced = d.para(None, 0, 600.0, "____________________");
+        d.set(replaced, "ActualText", text_string("Signature line"));
+        d.para(None, 0, 576.0, "Short rule ----- and _____ ok.");
+        d.para(None, 0, 552.0, "================");
+        d.para(None, 0, 528.0, "Wait... value is 3.14159265.");
+        let multi = d.elem(None, "P");
+        d.text(multi, 0, 72.0, 504.0, 12.0, "Line one...");
+        d.text(multi, 0, 72.0, 488.0, 12.0, "....line two.");
+        d.finish()
+    };
     "contrast-picture-formats" => "texts on pictures as JPEG 2000 (lossless and lossy), CCITT fax (group 4, and group 3 with lines in one and in two dimensions) and JBIG2 (arithmetic and MMR coding)", pictures::texts_on_pictures;
     "place-table-two-pages" => "a table without header cells whose rows are at the bottom of a page and at the top of the next", places::table_on_two_pages;
     "place-line-art" => "50 boxes on a page that are neither tagged nor artifacts, one of them a line, and 1,100 on the next page", || places::untagged_boxes(50, 1_100);

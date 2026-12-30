@@ -3567,10 +3567,31 @@ fn labels_of_list_items_are_tagged_and_named() {
         ]
     );
 
+    let name = "list-numbering-o-bullet";
+    let report = Scanner::scan_bytes(&build(name), name, None).expect("scan");
+    let issue = report
+        .issues
+        .iter()
+        .find(|i| i.id == "list-numbering/other-bullet");
+    let contexts: Vec<_> = issue
+        .expect(name)
+        .occurrences
+        .iter()
+        .map(|o| o.context.as_deref())
+        .collect();
+    assert_eq!(
+        contexts,
+        [
+            Some("ListNumbering is LowerAlpha, but the labels are bullets"),
+            Some("ListNumbering is Disc, but the labels are of the kind Circle"),
+        ]
+    );
+
     for name in [
         "list-labels-ok",
         "list-labels-controls",
         "list-labels-single-controls",
+        "list-numbering-o-bullet-controls",
         "list-numbering-ok",
         "struct-list-ok",
     ] {
@@ -6601,6 +6622,25 @@ fn placeholders_are_no_descriptions() {
     }
     let gibberish = contexts("alt-quality/placeholder", "text-alt-gibberish");
     assert!(gibberish.is_empty());
+}
+
+#[test]
+fn decorative_text_is_flagged_without_affecting_controls() {
+    assert_eq!(listed("decorative-text/rule", "decorative-text").len(), 2);
+    assert_eq!(
+        listed("decorative-text/fill-in", "decorative-text").len(),
+        1
+    );
+    assert_eq!(
+        listed("decorative-text/leaders", "decorative-text").len(),
+        2
+    );
+    assert!(findings_of("decorative-text", "decorative-text-controls").is_empty());
+    for name in ["decorative-text", "decorative-text-controls"] {
+        for standard in ["pdfua", "wcag"] {
+            assert_eq!(failures(name, standard), Vec::<String>::new(), "{name}");
+        }
+    }
 }
 
 /// The pictures behind the texts are read in every format, and give a contrast.
