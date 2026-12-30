@@ -5,8 +5,8 @@
 //! with a heading and a paragraph, changed in one way. Names say what is wrong; `about` says how.
 use super::builder::{name, pdf_str, rect, text_string, with_shorter_length, Doc, Fixture};
 use super::{
-    appearances, contents, headings, icc, links, look_alikes, media, notices, paragraphs, part_2,
-    pictures, places, reading_order, tables, text_contrast, type_names,
+    appearances, contents, headings, icc, links, look_alikes, media, notes, notices, paragraphs,
+    part_2, pictures, places, reading_order, tables, text_contrast, type_names,
 };
 use lopdf::{dictionary, Object, Stream};
 
@@ -905,6 +905,77 @@ pub fn list_labels_controls() -> Vec<u8> {
     let li_b = d.elem(Some(mixed), "LI");
     let body_b = d.elem(Some(li_b), "LBody");
     d.text(body_b, 0, 72.0, 384.0, 12.0, "Second without bullet");
+    d.finish()
+}
+
+pub fn list_labels_single() -> Vec<u8> {
+    let mut d = basic();
+    for (i, (style, text)) in [
+        ("Decimal", "11. Real"),
+        ("UpperRoman", "IV. Summary"),
+        ("LowerAlpha", "b) Secondary clause"),
+    ]
+    .iter()
+    .enumerate()
+    {
+        let y = 630.0 - 24.0 * i as f32;
+        let list = d.elem(None, "L");
+        d.set(list, "A", list_numbering(style));
+        let item = d.elem(Some(list), "LI");
+        let body = d.elem(Some(item), "LBody");
+        d.text(body, 0, 72.0, y, 12.0, text);
+    }
+    // Single-item bulleted list with explicit ListNumbering=Disc and ActualText bullet inside LBody.
+    let bullet_list = d.elem(None, "L");
+    d.set(bullet_list, "A", list_numbering("Disc"));
+    let li = d.elem(Some(bullet_list), "LI");
+    let body = d.elem(Some(li), "LBody");
+    let mcid = d.mcid(body, 0);
+    d.draw(
+        0,
+        &format!("/LBody <</MCID {mcid} /ActualText <FEFF2022002000530069006E0067006C0065>>> BDC BT /F1 12 Tf 72 540 Td (- Single) Tj ET EMC"),
+    );
+    d.finish()
+}
+
+pub fn list_labels_single_controls() -> Vec<u8> {
+    let mut d = basic();
+    // 1. No ListNumbering attribute -> stays quiet (matches list-labels-ok).
+    let l1 = d.elem(None, "L");
+    let li1 = d.elem(Some(l1), "LI");
+    let b1 = d.elem(Some(li1), "LBody");
+    d.text(b1, 0, 72.0, 630.0, 12.0, "1. Alone");
+
+    // 2. Explicit ListNumbering=None -> stays quiet.
+    let l2 = d.elem(None, "L");
+    d.set(l2, "A", list_numbering("None"));
+    let li2 = d.elem(Some(l2), "LI");
+    let b2 = d.elem(Some(li2), "LBody");
+    d.text(b2, 0, 72.0, 606.0, 12.0, "1. Alone");
+
+    // 3. Explicit ListNumbering=Decimal with proper Lbl -> stays quiet.
+    let l3 = labelled_list(&mut d, None, 582.0, &["1."]);
+    d.set(l3, "A", list_numbering("Decimal"));
+
+    // 4-8. Explicit ListNumbering where body text is a year, decimal measurement, mismatched style,
+    // plain letter 'o', or bare label with no body text -> all stay quiet.
+    for (i, (style, text)) in [
+        ("Decimal", "2024. Annual figures"),
+        ("Decimal", "1.5 meters"),
+        ("Decimal", "a) Mismatched style"),
+        ("Disc", "o hollow letter"),
+        ("Decimal", "1."),
+    ]
+    .iter()
+    .enumerate()
+    {
+        let y = 550.0 - 24.0 * i as f32;
+        let list = d.elem(None, "L");
+        d.set(list, "A", list_numbering(style));
+        let item = d.elem(Some(list), "LI");
+        let body = d.elem(Some(item), "LBody");
+        d.text(body, 0, 72.0, y, 12.0, text);
+    }
     d.finish()
 }
 
@@ -2338,6 +2409,8 @@ fixtures! { structure;
     };
     "list-labels-in-body-more" => "lists whose labels sit in LBody as /ActualText bullet images (with a trailing empty item), after blank Lbl elements, as Word circle bullets, as hierarchical dotted numbers, and as Wingdings diamonds (ISO 32000-1, Table 336)", list_labels_in_body_more;
     "list-labels-controls" => "valid lists with /ActualText image labels in Lbl, Figure Alt labels in Lbl, decimal measurements, words starting with o, non-sequential dotted numbers, and mixed items", list_labels_controls;
+    "list-labels-single" => "single-item lists whose explicit ListNumbering style matches an untagged label left inside LBody (ISO 32000-1, Table 336)", list_labels_single;
+    "list-labels-single-controls" => "valid single-item list controls: unattributed list, ListNumbering None, tagged Lbl, year, decimal measurement, mismatched style, plain letter o, and bare label", list_labels_single_controls;
     "list-labels-ok" => "lists with bullets and the right ListNumbering or none, and lists without labels: plain text, years, one item", || {
         let mut d = basic();
         for (y, bullet, style) in [(640.0, '\u{2022}', "Disc"), (600.0, '\u{25aa}', "Square"), (560.0, '\u{27a2}', "Disc"), (520.0, '\u{2022}', "Unordered")] {
@@ -6079,6 +6152,8 @@ fixtures! { place;
     "paragraph-text-one" => "elements with one paragraph: a sentence that goes on or has no end before a larger distance, lines with the same or nearly the same distance, only three lines, and a note in smaller type", paragraphs::one;
     "paragraph-text-in-table" => "table data cells with a sentence split across P elements and cells holding two paragraphs in a single P or directly in a TD", paragraphs::in_table;
     "paragraph-text-in-table-controls" => "valid look-alike table cells: multi-line TH, adjacent rows whose cells must not pair, non-sentence citation lists, and separate complete P elements", paragraphs::in_table_controls;
+    "note-text-several" => "single Note elements holding multiple consecutive footnotes: superscript notes with a trailing blank paragraph, a multi-page Endnote spanning two pages, and plain-size punctuated notes", notes::several;
+    "note-text-controls" => "valid single-note look-alikes: single note, multi-paragraph note, separated Notes, Note with explicit Lbl and sub-list, numbered sub-lists inside a note, unnumbered intro, years, and numeric prose", notes::controls;
     "contrast-picture-formats" => "texts on pictures as JPEG 2000 (lossless and lossy), CCITT fax (group 4, and group 3 with lines in one and in two dimensions) and JBIG2 (arithmetic and MMR coding)", pictures::texts_on_pictures;
     "place-table-two-pages" => "a table without header cells whose rows are at the bottom of a page and at the top of the next", places::table_on_two_pages;
     "place-line-art" => "50 boxes on a page that are neither tagged nor artifacts, one of them a line, and 1,100 on the next page", || places::untagged_boxes(50, 1_100);
