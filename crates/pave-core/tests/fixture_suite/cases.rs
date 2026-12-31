@@ -2407,6 +2407,8 @@ fixtures! { structure;
     "heading-text-above-table-controls" => "valid look-alikes above tables in a headed document: out-of-table column header row, single-row callout table, numbered table caption, same-size bold label, and repeated banner", headings::above_table_controls;
     "heading-text-chapter-banner" => "a headed document with a large bold untagged chapter banner on an interior page separated from normal body prose by bold callouts", headings::chapter_banner;
     "heading-text-chapter-banner-controls" => "valid interior-page display text look-alikes: page with tagged heading, currency statistic and pull quote, repeated three-page banner, bottom-half callout, and side-by-side display cards", headings::chapter_banner_controls;
+    "heading-text-out-of-order" => "an unheaded form where a bold section title sits visually above its body paragraph but is tagged after it", headings::out_of_order;
+    "heading-text-out-of-order-controls" => "valid look-alikes in an unheaded document: colon-terminated bold label, horizontally disjoint column label, and single-word bold label tagged after prose", headings::out_of_order_controls;
     "heading-text-split-more" => "split headings across touching Div-wrapped H1 pieces, inline section numbering prefixes left in preceding paragraphs, and a large heading whose first line sits in a preceding paragraph", headings::split_more;
     "heading-text-split-controls" => "valid look-alikes for split-heading checks: two-column headings, a plain word beside a heading, a mismatched-font prefix, a sentence-ending large paragraph above a heading, and body-sized text above a heading", headings::split_controls;
     "heading-text-untagged-other" => "no heading, and lines in large or bold letters that are none: the text of a figure, a term, a source, a date, names, a sentence, a number, a list, and a line above an address", headings::other;
@@ -2778,6 +2780,51 @@ fixtures! { structure;
         }
         d.finish()
     };
+    "list-tagging-div-numbered" => "four Div-wrapped sequentially numbered form statements (1. through 4.) interleaved with inline same-row option labels", || {
+        let mut d = basic();
+        let sect = d.elem(None, "Sect");
+        for (x, y, text) in [
+            (48.0, 620.0, "1. I am a party to the referenced proceeding."),
+            (140.0, 588.0, "applicant"),
+            (220.0, 588.0, "guardian"),
+            (48.0, 588.0, "2. I am the"),
+            (48.0, 556.0, "3. The hearing has not yet occurred."),
+            (48.0, 524.0, "4. I request dismissal for the stated reasons."),
+        ] {
+            let div = d.elem(Some(sect), "Div");
+            let p = d.elem(Some(div), "P");
+            d.text(p, 0, x, y, 12.0, text);
+        }
+        d.finish()
+    };
+    "list-tagging-div-numbered-controls" => "valid Div-wrapped numbered blocks that must not trigger list-tagging/paragraphs: numbered sections separated by body prose and two-item sequences", || {
+        let mut d = basic();
+        // Control 1: numbered section titles separated by body paragraphs in the vertical gap.
+        let s1 = d.elem(None, "Sect");
+        for (y, title, body) in [
+            (660.0, "1. General background", "This section introduces the overall context."),
+            (610.0, "2. Statutory authority", "This section summarizes the governing rules."),
+            (560.0, "3. Filing procedure", "This section outlines how forms are submitted."),
+        ] {
+            let d1 = d.elem(Some(s1), "Div");
+            let p1 = d.elem(Some(d1), "P");
+            d.text(p1, 0, 72.0, y, 12.0, title);
+            let d2 = d.elem(Some(s1), "Div");
+            let p2 = d.elem(Some(d2), "P");
+            d.text(p2, 0, 72.0, y - 22.0, 11.0, body);
+        }
+        // Control 2: only two Div-wrapped numbered paragraphs (below 3-item threshold).
+        let s2 = d.elem(None, "Sect");
+        for (y, text) in [
+            (460.0, "1. First short confirmation statement."),
+            (435.0, "2. Second short confirmation statement."),
+        ] {
+            let div = d.elem(Some(s2), "Div");
+            let p = d.elem(Some(div), "P");
+            d.text(p, 0, 72.0, y, 12.0, text);
+        }
+        d.finish()
+    };
     "list-tagging-continuation" => "two indented continuations outside the bodies of consecutively numbered list items", || {
         let mut d = basic();
         for (i, y) in [(1, 620.0), (2, 572.0), (3, 524.0)] {
@@ -3040,6 +3087,95 @@ fixtures! { structure;
         let a2 = d.elem(Some(r2), "TD");
         d.text(a2, 0, 260.0, 540.0, 10.0, "Building foundations concluded and civil");
         d.text(a2, 0, 260.0, 527.0, 10.0, "works are ongoing with steel structure.");
+        d.finish()
+    };
+    "struct-table-headers-outside" => "a table whose header row leaves two TH cells blank while non-table paragraphs immediately above the table align over those columns as column headers", || {
+        let mut d = basic();
+        // Out-of-table column header band sitting immediately above TR[0].
+        for (x, txt) in [
+            (215.0, "(2) Account ID"),
+            (315.0, "(3) Relation"),
+            (415.0, "(4) Eligibility"),
+        ] {
+            let p = d.elem(None, "P");
+            d.text(p, 0, x, 668.0, 9.0, txt);
+        }
+        let t = d.elem(None, "Table");
+        let htr = d.elem(Some(t), "TR");
+        for (x, txt) in [
+            (72.0, "(1) Full name"),
+            (235.0, " "),
+            (335.0, " "),
+            (415.0, "Credit A"),
+            (490.0, "Credit B"),
+        ] {
+            let th = d.elem(Some(htr), "TH");
+            d.set(th, "A", dictionary! { "O" => "Table", "Scope" => "Column" });
+            d.text(th, 0, x, 655.0, 9.0, txt);
+        }
+        for (y, row) in [
+            (
+                638.0,
+                ["Alice Rivera", "100-44-2001-01", "Dependent child", "Yes", "No"],
+            ),
+            (
+                622.0,
+                ["David Rivera", "100-44-2002-02", "Dependent child", "No", "Yes"],
+            ),
+        ] {
+            let tr = d.elem(Some(t), "TR");
+            for (x, val) in [
+                (72.0, row[0]),
+                (210.0, row[1]),
+                (310.0, row[2]),
+                (415.0, row[3]),
+                (490.0, row[4]),
+            ] {
+                let td = d.elem(Some(tr), "TD");
+                d.text(td, 0, x, y, 9.0, val);
+            }
+        }
+        d.finish()
+    };
+    "struct-table-headers-outside-controls" => "valid tables that must not trigger header-cells/outside-table: populated TH row below a single title paragraph, and a table with only one blank corner TH above an empty corner", || {
+        let mut d = basic();
+        // 1. Single caption-like title paragraph above a properly headed table.
+        let title = d.elem(None, "P");
+        d.text(title, 0, 72.0, 672.0, 10.0, "Table 1. Dependents summary");
+        let t1 = d.elem(None, "Table");
+        let h1 = d.elem(Some(t1), "TR");
+        for (x, txt) in [
+            (72.0, "Name"),
+            (210.0, "Account ID"),
+            (310.0, "Relation"),
+        ] {
+            let th = d.elem(Some(h1), "TH");
+            d.set(th, "A", dictionary! { "O" => "Table", "Scope" => "Column" });
+            d.text(th, 0, x, 656.0, 9.0, txt);
+        }
+        let r1 = d.elem(Some(t1), "TR");
+        for (x, txt) in [(72.0, "Alice"), (210.0, "100-44-2001"), (310.0, "Child")] {
+            let td = d.elem(Some(r1), "TD");
+            d.text(td, 0, x, 640.0, 9.0, txt);
+        }
+
+        // 2. Side-by-side labels above a table whose TH cells are all properly populated.
+        for (x, txt) in [(215.0, "Group A"), (315.0, "Group B")] {
+            let p = d.elem(None, "P");
+            d.text(p, 0, x, 588.0, 9.0, txt);
+        }
+        let t2 = d.elem(None, "Table");
+        let h2 = d.elem(Some(t2), "TR");
+        for (x, txt) in [(72.0, "Metric"), (210.0, "Q1"), (310.0, "Q2")] {
+            let th = d.elem(Some(h2), "TH");
+            d.set(th, "A", dictionary! { "O" => "Table", "Scope" => "Column" });
+            d.text(th, 0, x, 574.0, 9.0, txt);
+        }
+        let r2 = d.elem(Some(t2), "TR");
+        for (x, txt) in [(72.0, "Revenue"), (210.0, "120"), (310.0, "140")] {
+            let td = d.elem(Some(r2), "TD");
+            d.text(td, 0, x, 558.0, 9.0, txt);
+        }
         d.finish()
     };
     "struct-table-th-no-scope" => "a table with header cells in the first row and column, no Scope or Headers", || {
@@ -3367,6 +3503,48 @@ fixtures! { structure;
         d.finish()
     };
     "struct-empty-p" => "a paragraph whose only text is spaces", || { let mut d = basic(); d.para(None, 0, 620.0, "   "); d.finish() };
+    "struct-blank-white-fill" => "a blank spacer paragraph containing only an unstroked white fill rectangle over bare white page paper", || {
+        let mut d = basic();
+        d.para(None, 0, 650.0, "First body paragraph.");
+        let p = d.elem(None, "P");
+        let m = d.mcid(p, 0);
+        d.draw(0, &format!("/P <</MCID {m}>> BDC q 1 1 1 rg 72 620 450 14 re f Q EMC"));
+        d.para(None, 0, 590.0, "Second body paragraph.");
+        d.finish()
+    };
+    "struct-blank-white-fill-controls" => "valid paragraphs with white or colored shapes that must not trigger blank-element/whitespace: white bar on dark background, white canvas behind text, stroked white box, white fill inside a table cell, and tall white canvas", || {
+        let mut d = basic();
+        // Control 1: white filled rectangle over a dark navy background (visible white bar).
+        d.draw(0, "/Artifact BMC q 0.1 0.1 0.3 rg 60 640 480 40 re f Q EMC");
+        let p1 = d.elem(None, "P");
+        let m1 = d.mcid(p1, 0);
+        d.draw(0, &format!("/P <</MCID {m1}>> BDC q 1 1 1 rg 72 652 200 12 re f Q EMC"));
+        // Control 2: white background fill followed by overlapping visible text.
+        let p2 = d.elem(None, "P");
+        let m2 = d.mcid(p2, 0);
+        d.draw(0, &format!("/P <</MCID {m2}>> BDC q 1 1 1 rg 72 590 300 20 re f Q EMC"));
+        d.para(None, 0, 595.0, "Visible text painted over the white box.");
+        // Control 3: stroked white rectangle (visible outline).
+        let p3 = d.elem(None, "P");
+        let m3 = d.mcid(p3, 0);
+        d.draw(0, &format!("/P <</MCID {m3}>> BDC q 0 0 0 RG 1 1 1 rg 72 550 120 14 re B Q EMC"));
+        // Control 4: empty white-fill paragraph inside a table cell.
+        let table = d.elem(None, "Table");
+        let tr1 = d.elem(Some(table), "TR");
+        let th = d.elem(Some(tr1), "TH");
+        d.set(th, "A", dictionary! { "O" => "Table", "Scope" => "Column" });
+        d.text(th, 0, 72.0, 510.0, 12.0, "Notes");
+        let tr2 = d.elem(Some(table), "TR");
+        let td = d.elem(Some(tr2), "TD");
+        let pt = d.elem(Some(td), "P");
+        let mt = d.mcid(pt, 0);
+        d.draw(0, &format!("/P <</MCID {mt}>> BDC q 1 1 1 rg 72 480 150 14 re f Q EMC"));
+        // Control 5: tall white canvas (> 48 pt high).
+        let p5 = d.elem(None, "P");
+        let m5 = d.mcid(p5, 0);
+        d.draw(0, &format!("/P <</MCID {m5}>> BDC q 1 1 1 rg 72 320 300 100 re f Q EMC"));
+        d.finish()
+    };
 }
 
 fixtures! { tags;

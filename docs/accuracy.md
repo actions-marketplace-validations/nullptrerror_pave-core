@@ -150,7 +150,7 @@ For each of these findings, up to 10 places in the real documents are judged, an
 
 <!-- BEGIN judged -->
 
-**692 of 711 judged places are right (97.3 %).** Unclear: 24. Not judged yet: 0. No longer reported: 51 wrong and 0 right ones. Checked by a person: 0.
+**694 of 713 judged places are right (97.3 %).** Unclear: 24. Not judged yet: 0. No longer reported: 51 wrong and 0 right ones. Checked by a person: 0.
 
 <details>
 <summary>By finding</summary>
@@ -171,8 +171,9 @@ For each of these findings, up to 10 places in the real documents are judged, an
 | `drawn-text/no-alternative` | 1 | 3 | 3 | 0 | 0 | 6 | 0 | 0 |
 | `field-name-quality/placeholder` | 11 | 22 | 10 | 1 | 0 | 0 | 0 | 0 |
 | `header-cells/contradictory-scope` | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 |
+| `header-cells/outside-table` | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 |
 | `heading-text/in-list` | 22 | 178 | 23 | 0 | 0 | 0 | 0 | 0 |
-| `heading-text/in-paragraph` | 115 | 1091 | 30 | 3 | 4 | 0 | 0 | 0 |
+| `heading-text/in-paragraph` | 115 | 1094 | 30 | 3 | 4 | 0 | 0 | 0 |
 | `heading-text/in-text` | 14 | 32 | 10 | 1 | 1 | 0 | 0 | 0 |
 | `heading-text/paragraph` | 9 | 14 | 9 | 1 | 0 | 1 | 0 | 0 |
 | `heading-text/split` | 10 | 22 | 8 | 1 | 1 | 1 | 0 | 0 |
@@ -188,7 +189,7 @@ For each of these findings, up to 10 places in the real documents are judged, an
 | `list-tagging/flattened-sublist` | 3 | 4 | 4 | 0 | 0 | 0 | 0 | 0 |
 | `list-tagging/in-paragraph` | 5 | 8 | 6 | 0 | 0 | 0 | 0 | 0 |
 | `list-tagging/nested-list` | 19 | 55 | 10 | 0 | 0 | 0 | 0 | 0 |
-| `list-tagging/paragraphs` | 19 | 53 | 17 | 0 | 1 | 1 | 0 | 0 |
+| `list-tagging/paragraphs` | 20 | 54 | 18 | 0 | 1 | 1 | 0 | 0 |
 | `list-tagging/split` | 30 | 78 | 18 | 0 | 0 | 0 | 0 | 0 |
 | `list-tagging/table-split` | 3 | 4 | 4 | 0 | 0 | 0 | 0 | 0 |
 | `note-label/missing` | 34 | 217 | 19 | 0 | 0 | 1 | 0 | 0 |
@@ -294,35 +295,35 @@ The figures above say how often a finding is right. These say how much of what i
 
 <!-- BEGIN pages -->
 
-**PAVE finds 123 of 144 mistakes on the 30 newest pages at their place (85.4 %).** It was 88 (61.1 %) when they were drawn, before a rule could be made for them. For 6 others, it only says that the document has such a mistake. It misses 15. Pages checked by a person: 0.
+**PAVE finds 126 of 144 mistakes on the 30 newest pages at their place (87.5 %).** It was 88 (61.1 %) when they were drawn, before a rule could be made for them. For 5 others, it only says that the document has such a mistake. It misses 13. Pages checked by a person: 0.
 
 | Pages drawn on | Pages | Mistakes | Found when they were drawn | Found now | Found without the place | Missed |
 | --- | --- | --- | --- | --- | --- | --- |
-| 2026-12-26 11:16 UTC | 30 | 144 | 88 (61.1 %) | 123 (85.4 %) | 6 | 15 |
+| 2026-12-26 11:16 UTC | 30 | 144 | 88 (61.1 %) | 126 (87.5 %) | 5 | 13 |
 | 2026-12-26 08:33 UTC | 28 | 114 | 65 (57.0 %) | 82 (71.9 %) | 13 | 19 |
 | 2026-12-26 07:01 UTC | 30 | 115 | 69 (60.0 %) | 91 (79.1 %) | 5 | 19 |
-| 2026-12-26 05:55 UTC | 30 | 135 | 68 (50.4 %) | 108 (80.0 %) | 9 | 18 |
+| 2026-12-26 05:55 UTC | 30 | 135 | 68 (50.4 %) | 109 (80.7 %) | 9 | 17 |
 
 On all these pages:
 
 | What is wrong | Mistakes | Found | Found without the place | Missed |
 | --- | --- | --- | --- | --- |
-| A heading has no heading tag. | 123 | 81 | 33 | 9 |
+| A heading has no heading tag. | 123 | 82 | 32 | 9 |
 | A picture with a meaning has no text. | 25 | 16 | 0 | 9 |
 | Readers get other characters than the page shows, or none. | 19 | 13 | 0 | 6 |
 | The text is read in another order than a person would. | 20 | 15 | 0 | 5 |
 | The tags do not say where the paragraphs are. | 16 | 11 | 0 | 5 |
-| A list has no list tags. | 7 | 2 | 0 | 5 |
-| Header cells are tagged as data, or do not say what they belong to. | 31 | 27 | 0 | 4 |
+| A list has no list tags. | 7 | 3 | 0 | 4 |
+| Header cells are tagged as data, or do not say what they belong to. | 31 | 28 | 0 | 3 |
 | A heading tag has the wrong level, or its text is no heading or only a part of one. | 12 | 9 | 0 | 3 |
 | A list has several list tags, or a list in it is not in its item. | 7 | 4 | 0 | 3 |
 | A table has no table tags. | 5 | 2 | 0 | 3 |
 | Nothing, or only the colour, shows that a text is a link. | 5 | 2 | 0 | 3 |
 | Only the look of a text says something that matters. | 3 | 0 | 0 | 3 |
-| Empty elements stand for the space between the lines. | 48 | 46 | 0 | 2 |
 | The header or footer of the page, or something else that nobody needs, is read as text. | 11 | 9 | 0 | 2 |
 | A tag has another meaning than its content, or none. | 6 | 4 | 0 | 2 |
 | The tags do not say where a note starts and ends. | 3 | 1 | 0 | 2 |
+| Empty elements stand for the space between the lines. | 48 | 47 | 0 | 1 |
 | A decoration is tagged as content. | 17 | 16 | 0 | 1 |
 | The text is in another language than the tags say. | 11 | 10 | 0 | 1 |
 | Text is left out for readers. | 6 | 5 | 0 | 1 |
@@ -358,9 +359,9 @@ Does the report about the document name such a mistake, at any place in it? That
 | Mistakes that the report names | PAVE | veraPDF 1.30.4 |
 | --- | --- | --- |
 | The newest pages: a failure of PDF/UA | 32 of 144 | 31 of 144 |
-| The newest pages: any finding | 133 of 144 | 31 of 144 |
+| The newest pages: any finding | 134 of 144 | 31 of 144 |
 | All pages: a failure of PDF/UA | 122 of 508 | 131 of 508 |
-| All pages: any finding | 455 of 508 | 131 of 508 |
+| All pages: any finding | 457 of 508 | 131 of 508 |
 
 Only veraPDF names 2 of them: The date from which the rates apply is an artifact. ([pr-138-example.pdf](https://github.com/jsvine/pdfplumber/blob/af4c1b149d736e876197c345a6b0378d17b3d189/tests/pdfs/pr-138-example.pdf), p. 2) The check boxes are only drawn, so nobody hears which one has a cross. ([150109DSP-Milw-505-90D.pdf](https://github.com/jsvine/pdfplumber/blob/af4c1b149d736e876197c345a6b0378d17b3d189/tests/pdfs/150109DSP-Milw-505-90D.pdf), p. 1)
 
@@ -373,7 +374,7 @@ veraPDF cannot read [Motion_to_Dismiss_CRA_JV.pdf](https://github.com/SuffolkLIT
 | --- | --- | --- | --- | --- |
 | Lines, areas or page numbers have no tag and are not marked as artifacts. | 34 | 34 | 34 | 33 |
 | A picture with a meaning has no text. | 25 | 19 | 21 | 21 |
-| Header cells are tagged as data, or do not say what they belong to. | 31 | 18 | 30 | 17 |
+| Header cells are tagged as data, or do not say what they belong to. | 31 | 18 | 31 | 17 |
 | A decoration is tagged as content. | 17 | 11 | 17 | 11 |
 | Readers get other characters than the page shows, or none. | 19 | 7 | 13 | 7 |
 | A heading tag has the wrong level, or its text is no heading or only a part of one. | 12 | 6 | 9 | 6 |
@@ -395,7 +396,7 @@ veraPDF cannot read [Motion_to_Dismiss_CRA_JV.pdf](https://github.com/SuffolkLIT
 | The tags do not say where the paragraphs are. | 16 | 0 | 13 | 0 |
 | The header or footer of the page, or something else that nobody needs, is read as text. | 11 | 0 | 9 | 0 |
 | The text is in another language than the tags say. | 11 | 0 | 11 | 0 |
-| A list has no list tags. | 7 | 0 | 3 | 0 |
+| A list has no list tags. | 7 | 0 | 4 | 0 |
 | A list has several list tags, or a list in it is not in its item. | 7 | 0 | 6 | 0 |
 | A web address, or a text that looks like a link, is none. | 6 | 0 | 6 | 0 |
 | A table has no table tags. | 5 | 0 | 2 | 0 |
@@ -444,7 +445,7 @@ This is the list for the next rules.
 | A heading has no heading tag. | 1 | [ClipPathLetterFilter-Test1.pdf](https://github.com/UglyToad/PdfPig/blob/292ccd9c9897ea8fc98c06e2d068505ed7a4b35a/src/UglyToad.PdfPig.Tests/Integration/Documents/ClipPathLetterFilter-Test1.pdf), p. 50 | “Kur riski yönetimi (devamı)”. (72 647 196 659) |
 | A heading has no heading tag. | 1 | [usageRights.pdf](https://github.com/pdfcpu/pdfcpu/blob/a21a372de6864eccd9e554df63c7950dfd1a4b47/pkg/testdata/signatures/adbe.pkcs7.detached/usageRights.pdf), p. 2 | “Step 4 (optional).”. (317 307 393 318) |
 | A heading has no heading tag. | 2 | [export-clip-crop-test.pdf](https://github.com/ajrcarey/pdfium-render/blob/961941930463dd016ccce22014ba46c165da5a5d/test/export-clip-crop-test.pdf), p. 1 | “3 過渡階段的落日餘暉”. (69 548 189 561)<br>“4 士大夫觀念的死亡”. (69 177 177 190) |
-| A heading has no heading tag. | 2 | [Motion_to_Dismiss_CRA_JV.pdf](https://github.com/SuffolkLITLab/massaccess/blob/54cdb25ae2be264f63b069742bd11965c10d4abc/html_output/2021-07-20_30.00/pdfs/Motion_to_Dismiss_CRA_JV.pdf), p. 1 | “MOTION TO DISMISS APPLICATION FOR ASSISTANCE”. (162 642 450 655)<br>“ORDER OF THE COURT”. (243 149 371 174) |
+| A heading has no heading tag. | 1 | [Motion_to_Dismiss_CRA_JV.pdf](https://github.com/SuffolkLITLab/massaccess/blob/54cdb25ae2be264f63b069742bd11965c10d4abc/html_output/2021-07-20_30.00/pdfs/Motion_to_Dismiss_CRA_JV.pdf), p. 1 | “ORDER OF THE COURT”. (243 149 371 174) |
 | A heading has no heading tag. | 4 | [Affidavit_Disclosing_Care_or_Custody_Proceeding.pdf](https://github.com/SuffolkLITLab/massaccess/blob/54cdb25ae2be264f63b069742bd11965c10d4abc/html_output/2021-07-22_17.10/pdfs/Affidavit_Disclosing_Care_or_Custody_Proceeding.pdf), p. 2 | “LIST OF ATTORNEYS AND GUARDIANS AD LITEM/INVESTIGATORS”. (162 404 520 416)<br>“Section 10”. (49 569 84 590)<br>“Section 11”. (49 435 84 455)<br>“Section 12”. (49 209 84 230) |
 | A picture with a meaning has no text. | 1 | [2023-06-20-PV.pdf](https://github.com/jsvine/pdfplumber/blob/af4c1b149d736e876197c345a6b0378d17b3d189/tests/pdfs/2023-06-20-PV.pdf), p. 1 | The logo has the name of the town and is an artifact. (254 899 358 973) |
 | A picture with a meaning has no text. | 1 | [150109DSP-Milw-505-90D.pdf](https://github.com/jsvine/pdfplumber/blob/af4c1b149d736e876197c345a6b0378d17b3d189/tests/pdfs/150109DSP-Milw-505-90D.pdf), p. 1 | The check boxes are only drawn, so nobody hears which one has a cross. (169 656 330 667) |
@@ -471,11 +472,9 @@ This is the list for the next rules.
 | The tags do not say where the paragraphs are. | 1 | [Affidavit_Disclosing_Care_or_Custody_Proceeding.pdf](https://github.com/SuffolkLITLab/massaccess/blob/54cdb25ae2be264f63b069742bd11965c10d4abc/html_output/2021-07-22_17.10/pdfs/Affidavit_Disclosing_Care_or_Custody_Proceeding.pdf), p. 2 | The heading, the sentence after it and “1.” are one paragraph. (104 320 523 416) |
 | A list has no list tags. | 1 | [225189.pdf](https://github.com/openpreserve/format-corpus/blob/be8d9e968cf857859ef2da032baaaa37252bd977/govdocs1-error-pdfs/error_set_1/225189.pdf), p. 1 | Four lists of names. (54 95 336 674) |
 | A list has no list tags. | 1 | [225188.pdf](https://github.com/openpreserve/format-corpus/blob/be8d9e968cf857859ef2da032baaaa37252bd977/govdocs1-error-pdfs/error_set_1/225188.pdf), p. 1 | Lists of names. (72 82 514 683) |
-| A list has no list tags. | 1 | [Motion_to_Dismiss_CRA_JV.pdf](https://github.com/SuffolkLITLab/massaccess/blob/54cdb25ae2be264f63b069742bd11965c10d4abc/html_output/2021-07-20_30.00/pdfs/Motion_to_Dismiss_CRA_JV.pdf), p. 1 | The statements 1 to 4. (48 513 504 630) |
 | A list has no list tags. | 1 | [9789240101197-eng.pdf](https://github.com/WorldHealthOrganization/who-iris/blob/bc7e22c3f6ee56bcf59b4f9a24edfa34df8ab707/uploads/9789240101197-eng/9789240101197-eng.pdf), p. 44 | The four steps. (263 435 422 577) |
 | A list has no list tags. | 1 | [Affidavit_Disclosing_Care_or_Custody_Proceeding.pdf](https://github.com/SuffolkLITLab/massaccess/blob/54cdb25ae2be264f63b069742bd11965c10d4abc/html_output/2021-07-22_17.10/pdfs/Affidavit_Disclosing_Care_or_Custody_Proceeding.pdf), p. 2 | The numbers 1 to 4. (104 161 548 372) |
 | Header cells are tagged as data, or do not say what they belong to. | 2 | [pr-138-example.pdf](https://github.com/jsvine/pdfplumber/blob/af4c1b149d736e876197c345a6b0378d17b3d189/tests/pdfs/pr-138-example.pdf), p. 2 | The names of the three groups of rows are data. (13 509 55 520)<br>The names of the loans are data. (12 175 100 498) |
-| Header cells are tagged as data, or do not say what they belong to. | 1 | [with_xfa_fields.pdf](https://github.com/Hopding/pdf-lib/blob/93dd36e85aa659a3bca09867d2d8fac172501fbe/assets/pdfs/with_xfa_fields.pdf), p. 1 | The headers of three columns are not in the table. (253 517 547 525) |
 | Header cells are tagged as data, or do not say what they belong to. | 1 | [apl-10001-tyco.pdf](https://github.com/GSA/idmanagement.gov/blob/b52f7abb3180c3b1beee0c088aaca10cf5989e30/docs/apl-10001-tyco.pdf), p. 2 | The words before the values are data. (90 142 241 467) |
 | A heading tag has the wrong level, or its text is no heading or only a part of one. | 2 | [submit-button-js.pdf](https://github.com/w3c/wcag/blob/d319a6c62f7fd585e4bbbf549f07a15bdeadcd71/working-examples/pdf-submit-button/submit-button-js.pdf), p. 1 | “* = required” is no heading. (72 681 127 692)<br>“You will be contacted within a week.” is no heading. (144 452 312 463) |
 | A heading tag has the wrong level, or its text is no heading or only a part of one. | 1 | [Budget in Brief 2020-21 (1).pdf](https://github.com/worldbank/budget-and-expenditure-documents/blob/5ce0a8966d6ab4ec3d2cfa933060d8a6922ed6b1/Malawi/Budget/Initial/2021/Budget%20in%20Brief%202020-21%20(1).pdf), p. 1 | The only heading is empty. (90 715 93 729) |
@@ -491,14 +490,13 @@ This is the list for the next rules.
 | Only the look of a text says something that matters. | 1 | [adobeImplOfPDFSpec.pdf](https://github.com/pdfcpu/pdfcpu/blob/a21a372de6864eccd9e554df63c7950dfd1a4b47/pkg/testdata/adobeImplOfPDFSpec.pdf), p. 7 | Text that is struck out reads like any other. (106 691 567 713) |
 | Only the look of a text says something that matters. | 1 | [CompactedPDFSyntaxMatrix.pdf](https://github.com/pdf-association/safedocs/blob/68f730ab8c39204844112c499c5707b79878533b/CompactedSyntax/CompactedPDFSyntaxMatrix.pdf), p. 1 | Only bold says that a word is a keyword. (127 203 802 914) |
 | Only the look of a text says something that matters. | 1 | [fpki-common-cp-2501.pdf](https://github.com/GSA/idmanagement.gov/blob/b52f7abb3180c3b1beee0c088aaca10cf5989e30/docs/archived/fpki-common-cp-2501.pdf), p. 3 | Only lines through and under the text say what was removed and added. (72 426 542 615) |
-| Empty elements stand for the space between the lines. | 1 | [xdp_2.0.pdf](https://github.com/pdfcpu/pdfcpu/blob/a21a372de6864eccd9e554df63c7950dfd1a4b47/pkg/testdata/xdp_2.0.pdf), p. 12 | An empty paragraph. (306 36 319 57) |
-| Empty elements stand for the space between the lines. | 1 | [TOME 1 LFR2021.pdf](https://github.com/worldbank/budget-and-expenditure-documents/blob/5ce0a8966d6ab4ec3d2cfa933060d8a6922ed6b1/Madagascar/Budget/Revised/revised%202021/TOME%201%20LFR2021.pdf), p. 19 | An empty paragraph. (42 524 560 543) |
 | The header or footer of the page, or something else that nobody needs, is read as text. | 1 | [scotus-transcript-p1.pdf](https://github.com/jsvine/pdfplumber/blob/af4c1b149d736e876197c345a6b0378d17b3d189/tests/pdfs/scotus-transcript-p1.pdf), p. 1 | The page number and the page footer. (264 36 386 69) |
 | The header or footer of the page, or something else that nobody needs, is read as text. | 1 | [PDFBOX-4417-054080.pdf](https://github.com/apache/pdfbox/blob/7cfbd1b7d79eb622f1e97e4f695068f32018c5ca/pdfbox/src/test/resources/input/merge/PDFBOX-4417-054080.pdf), p. 1 | The page header. (54 741 341 747) |
 | A tag has another meaning than its content, or none. | 1 | [complete.pdf](https://github.com/apache/xmlgraphics-fop/blob/4029fff9b470f11e8b7b9ee3dedb28888bf261f8/fop/test/pdf/accessibility/pdf/complete.pdf), p. 5 | The page number is tagged as a quote. (306 201 310 211) |
 | A tag has another meaning than its content, or none. | 1 | [R005_consultazione_ansc.pdf](https://github.com/italia/ansc/blob/852a4564b85a45cdb5f25da24e5df4e18011d619/docs/Caratteristiche_servizi/R005_consultazione_ansc.pdf), p. 1 | The headings, the lists and the table are all in one paragraph. (10 60 832 587) |
 | The tags do not say where a note starts and ends. | 1 | [0000281.pdf](https://github.com/UglyToad/PdfPig/blob/292ccd9c9897ea8fc98c06e2d068505ed7a4b35a/src/UglyToad.PdfPig.Tests/Integration/SpecificTestDocuments/0000281.pdf), p. 1 | The note is a paragraph. (36 316 168 326) |
 | The tags do not say where a note starts and ends. | 1 | [160F-2019.pdf](https://github.com/mozilla/pdf.js/blob/901028623eabe97a7bd611627200d4a3659de4aa/test/pdfs/160F-2019.pdf), p. 1 | Each line of the notes is a row of the table. (42 38 525 151) |
+| Empty elements stand for the space between the lines. | 1 | [xdp_2.0.pdf](https://github.com/pdfcpu/pdfcpu/blob/a21a372de6864eccd9e554df63c7950dfd1a4b47/pkg/testdata/xdp_2.0.pdf), p. 12 | An empty paragraph. (306 36 319 57) |
 | A decoration is tagged as content. | 1 | [issue8702.pdf](https://github.com/mozilla/pdf.js/blob/901028623eabe97a7bd611627200d4a3659de4aa/test/pdfs/issue8702.pdf), p. 1 | The background is in a Span element. (0 0 720 540) |
 | The text is in another language than the tags say. | 1 | [GeoBase_NHNC1_Data_Model_UML_EN.pdf](https://github.com/py-pdf/pypdf/blob/4b6ca7cbc4ff90ddd5280053afe364cba9db25d9/resources/GeoBase_NHNC1_Data_Model_UML_EN.pdf), p. 11 | English, tagged as French. (73 327 539 720) |
 | Text is left out for readers. | 1 | [pr-138-example.pdf](https://github.com/jsvine/pdfplumber/blob/af4c1b149d736e876197c345a6b0378d17b3d189/tests/pdfs/pr-138-example.pdf), p. 2 | The date from which the rates apply is an artifact. (710 569 825 581) |
@@ -522,7 +520,11 @@ Each line is a change that altered a figure. All versions were measured with the
 
 | Date | Change | veraPDF: found of 240 | veraPDF: pass of 195 | Techniques: found of 39 | Techniques: pass of 42 | Documents: also in PAVE, of the clauses that fail in veraPDF | Documents: only in PAVE | Judged places: right ones that are reported | Judged places: wrong ones that are reported | Newest pages: mistakes found at their place | Earlier pages: the same |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 2026-12-31 | Locate untagged interior-page bold display chapter banner headings | 233 | 181 | 37 | 42 | 2089 of 2157 | 257 | 692 of 692 | 19 of 70 | 123 of 144 | 281 of 364 |
+| 2026-12-31 | locate out-of-order untagged bold headings above earlier-tagged body text | 233 | 181 | 37 | 42 | 2089 of 2157 | 257 | 694 of 694 | 19 of 70 | 126 of 144 | 282 of 364 |
+| 2026-12-31 | [detect Div-wrapped and form-interleaved numbered lists as untagged lists](https://github.com/nullptrerror/pave-core/commit/9ed0120) | 233 | 181 | 37 | 42 | 2089 of 2157 | 257 | 694 of 694 | 19 of 70 | 125 of 144 | 282 of 364 |
+| 2026-12-31 | [flag blank spacer paragraphs containing only invisible white background fills](https://github.com/nullptrerror/pave-core/commit/7f12119) | 233 | 181 | 37 | 42 | 2089 of 2157 | 257 | 693 of 693 | 19 of 70 | 124 of 144 | 282 of 364 |
+| 2026-12-31 | [warn when column header paragraphs sit directly above blank TH cells](https://github.com/nullptrerror/pave-core/commit/883f20a) | 233 | 181 | 37 | 42 | 2089 of 2157 | 257 | 693 of 693 | 19 of 70 | 123 of 144 | 282 of 364 |
+| 2026-12-31 | [Locate untagged interior-page bold display chapter banner headings](https://github.com/nullptrerror/pave-core/commit/1798f76) | 233 | 181 | 37 | 42 | 2089 of 2157 | 257 | 692 of 692 | 19 of 70 | 123 of 144 | 281 of 364 |
 | 2026-12-31 | [warn when consecutive table rows wrap sequential numbering in separate single-item lists](https://github.com/nullptrerror/pave-core/commit/b6ae9de) | 233 | 181 | 37 | 42 | 2089 of 2157 | 257 | 692 of 692 | 19 of 70 | 122 of 144 | 281 of 364 |
 | 2026-12-31 | [warn when a stacked side box interrupts a single horizontal line in the reading order](https://github.com/nullptrerror/pave-core/commit/e3d0a96) | 233 | 181 | 37 | 42 | 2089 of 2157 | 257 | 688 of 688 | 19 of 70 | 122 of 144 | 280 of 364 |
 | 2026-12-31 | [warn when left-hand row labels are read after the column of items to their right](https://github.com/nullptrerror/pave-core/commit/e9e90e0) | 233 | 181 | 37 | 42 | 2089 of 2157 | 257 | 686 of 686 | 19 of 70 | 122 of 144 | 279 of 364 |

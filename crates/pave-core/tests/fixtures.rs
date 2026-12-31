@@ -2147,6 +2147,11 @@ fn a_title_is_tagged_as_a_heading() {
             vec!["\"Planning for scalable operations\" is larger than most of the text, and bold"],
         ),
         ("heading-text-chapter-banner-controls", vec![]),
+        (
+            "heading-text-out-of-order",
+            vec!["\"MOTION TO DISMISS APPLICATION\" is bold"],
+        ),
+        ("heading-text-out-of-order-controls", vec![]),
     ] {
         let report = Scanner::scan_bytes(&build(name), name, None).expect("scan");
         let mut issues = report.issues.iter();
@@ -3935,6 +3940,13 @@ fn lists_that_are_not_tagged_as_one_are_found() {
         table_split_contexts,
         vec!["4 consecutive rows in one column each wrap a single-item list (starting with 1. and 2.)"]
     );
+    assert_eq!(
+        contexts("list-tagging/paragraphs", "list-tagging-div-numbered"),
+        vec![(
+            1,
+            "The first of 4 paragraphs start with 1. and 2.".to_string()
+        )]
+    );
     for name in [
         "struct-list-ok",
         "list-numbering-ok",
@@ -3944,6 +3956,7 @@ fn lists_that_are_not_tagged_as_one_are_found() {
         "list-tagging-nested-list-controls",
         "list-tagging-flattened-sublist-controls",
         "list-tagging-table-split-controls",
+        "list-tagging-div-numbered-controls",
     ] {
         assert_eq!(findings_of("list-tagging", name), [], "{name}");
     }
@@ -4172,6 +4185,18 @@ fn irregular_rows_are_told_by_the_width_that_most_rows_have() {
     );
     assert_eq!(
         findings_of("table-shape", "struct-table-split-rows-controls"),
+        []
+    );
+    assert_eq!(
+        contexts("header-cells/outside-table", "struct-table-headers-outside"),
+        [(
+            1,
+            "3 paragraphs directly above the table align over blank TH cells as column headers"
+                .to_string()
+        )]
+    );
+    assert_eq!(
+        findings_of("header-cells", "struct-table-headers-outside-controls"),
         []
     );
 }
@@ -4930,6 +4955,8 @@ fn blank_elements_are_told_from_empty_cells_and_continued_text() {
             vec![None, Some("Structure element Document/BlockQuote[2]/P[2]")],
         ),
         ("struct-empty-p", vec![None]),
+        ("struct-blank-white-fill", vec![None]),
+        ("struct-blank-white-fill-controls", vec![]),
     ] {
         let report = Scanner::scan_bytes(&build(name), name, None).expect("scan");
         let found = report.issues.iter();
