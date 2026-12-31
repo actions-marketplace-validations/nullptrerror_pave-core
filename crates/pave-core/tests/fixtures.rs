@@ -2127,6 +2127,13 @@ fn a_title_is_tagged_as_a_heading() {
                 "\"Another title\" looks like an H1 heading",
             ],
         ),
+        (
+            "heading-text-link-covered",
+            vec![
+                "\"Public Notice and Guidance\" looks like an H2 heading",
+                "\"Regional Water Outlook\" looks like an H2 heading",
+            ],
+        ),
         ("heading-text-not-in-paragraph", vec![]),
         (
             "heading-text-title-in-paragraph",
@@ -3627,6 +3634,10 @@ fn look_alikes_are_no_mistakes() {
     assert_eq!(contexts(addresses, name), found);
     // Each place is that of the address and not of the paragraph.
     assert_eq!(places(addresses, name), [(1, 72, 564), (1, 132, 550)]);
+    assert_eq!(
+        contexts(addresses, "annot-url-text-namespace"),
+        [(1, "\"https://example.org/docs\"".to_string())]
+    );
 }
 
 /// Something that nobody can see or hear is no mistake. What people do see next to it still is one.

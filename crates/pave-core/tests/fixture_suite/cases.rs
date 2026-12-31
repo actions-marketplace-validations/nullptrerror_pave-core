@@ -2396,6 +2396,33 @@ fixtures! { structure;
         }
         d.finish()
     };
+    "heading-text-link-covered" => "a standalone large paragraph fully covered by a Link annotation stays quiet for heading-text/in-paragraph while partially linked and unlinked large paragraphs of the same heading style are still flagged", || {
+        let mut d = basic();
+        let h = d.elem(None, "H2");
+        d.text(h, 0, 72.0, 660.0, 16.0, "First part");
+        d.para(None, 0, 640.0, "This is the text of the first part.");
+        let linked = d.elem(None, "P");
+        d.text(linked, 0, 72.0, 590.0, 16.0, "Visit our portal");
+        d.annot(0, dictionary! {
+            "Subtype" => "Link",
+            "Rect" => rect([70.0, 586.0, 220.0, 610.0]),
+            "Contents" => text_string("Visit our portal"),
+            "Border" => vec![0.into(), 0.into(), 0.into()],
+            "A" => dictionary! { "S" => "URI", "URI" => text_string("https://example.org/portal") }
+        }, None);
+        let partial = d.elem(None, "P");
+        d.text(partial, 0, 72.0, 540.0, 16.0, "Public Notice and Guidance");
+        d.annot(0, dictionary! {
+            "Subtype" => "Link",
+            "Rect" => rect([72.0, 536.0, 118.0, 560.0]),
+            "Contents" => text_string("Public"),
+            "Border" => vec![0.into(), 0.into(), 0.into()],
+            "A" => dictionary! { "S" => "URI", "URI" => text_string("https://example.org/notice") }
+        }, None);
+        let plain = d.elem(None, "P");
+        d.text(plain, 0, 72.0, 490.0, 16.0, "Regional Water Outlook");
+        d.finish()
+    };
     "heading-text-not-in-paragraph" => "a paragraph in the size of the only level-3 heading before it, and after two level-2 headings: paragraphs that are larger, partly smaller, a number, and long, and a caption, in the size of the headings", || {
         let mut d = basic();
         let line = |d: &mut Doc, parent, tag: &str, text: &str, y, size| { let e = d.elem(parent, tag); d.text(e, 0, 72.0, y, size, text); e };
@@ -4113,6 +4140,12 @@ fixtures! { annotations;
     };
     "annot-link-contents-space" => "a link annotation whose Contents is a space", || { let mut d = basic(); link(&mut d, 620.0, "Example link", Some(" ")); d.finish() };
     "annot-url-text-no-link" => "a URL written as text with no link annotation", || { let mut d = basic(); d.para(None, 0, 620.0, "See https://example.com/ for more."); d.finish() };
+    "annot-url-text-namespace" => "prose XML namespace URIs stay quiet for url-text/no-link while a real documentation URL in the same document is still flagged", || {
+        let mut d = basic();
+        d.para(None, 0, 620.0, "Each packet uses the namespace of http://ns.example.org/app/ and namespace URI: http://ns.example.org/v2/.");
+        d.para(None, 0, 590.0, "See the namespace guide at https://example.org/docs for details.");
+        d.finish()
+    };
     "annot-field-ok" => "a text field with TU in a Form element", || { let mut d = basic(); text_field(&mut d, 600.0, Some("Your name"), true); d.finish() };
     "annot-field-no-tu" => "a text field without TU in a Form element", || { let mut d = basic(); text_field(&mut d, 600.0, None, true); d.finish() };
     "annot-field-placeholders" => "three text fields whose TU is a placeholder or a path that a program made, and one whose TU is its name", || {

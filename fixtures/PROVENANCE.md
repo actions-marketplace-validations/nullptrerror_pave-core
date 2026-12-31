@@ -7,7 +7,7 @@ TrueType box font (`crates/pave-core/tests/fixture_suite/font.rs`).
 No third-party or external documents are included. Golden reports in
 `fixtures/golden/` are generated directly by `pave-core`.
 
-Total fixtures: **706**
+Total fixtures: **708**
 
 | Fixture | Source | Licence | Maker | Description |
 | --- | --- | --- | --- | --- |
@@ -56,6 +56,7 @@ Total fixtures: **706**
 | `pdfs/annot-trapnet.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | a TrapNet annotation |
 | `pdfs/annot-type-custom-no-alt.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | an annotation of a type that ISO 32000-1 does not have, without a description (ISO 14289-1, 7.18.2 and 7.18.1) |
 | `pdfs/annot-type-wrong.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | an annotation whose /Type is /Annotation |
+| `pdfs/annot-url-text-namespace.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | prose XML namespace URIs stay quiet for url-text/no-link while a real documentation URL in the same document is still flagged |
 | `pdfs/annot-url-text-no-link.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | a URL written as text with no link annotation |
 | `pdfs/clean.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | a conforming tagged PDF/UA-1 document: heading, paragraph, embedded font, title, language |
 | `pdfs/cmap-rectangular-codespace.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | Type 0 font with rectangular multi-byte codespace ranges (<00><7F>, <8140><9FFC>) rejects out-of-range trailing bytes (<8220>) per ISO 32000-1 9.7.6.2 instead of matching flat integer bounds |
@@ -294,6 +295,7 @@ Total fixtures: **706**
 | `pdfs/heading-text-in-paragraph.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | three titles in the same font and size, of which one is a paragraph and two are level-2 headings, and a title in the size of the level-1 heading that is a paragraph |
 | `pdfs/heading-text-in-text.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | headings that are in one element with their text: one in a paragraph, and four in a section without other tags |
 | `pdfs/heading-text-layout-controls.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | two-column untagged table headers above one-line cells and a bold sentence start wrapping naturally inside one paragraph |
+| `pdfs/heading-text-link-covered.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | a standalone large paragraph fully covered by a Link annotation stays quiet for heading-text/in-paragraph while partially linked and unlinked large paragraphs of the same heading style are still flagged |
 | `pdfs/heading-text-list-controls.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | look-alike lists and table caption that are not list headings: bulleted, URL, colon label, sentence, two-item list, nested list, short follower, and bold paragraph above a table |
 | `pdfs/heading-text-list-headed.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | a document with a level-1 heading and two single-item bold list headings above multi-line paragraphs, one with a trailing empty list item |
 | `pdfs/heading-text-list-sections-controls.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | valid nested lists that are not section headings: unstyled numbered parent, mismatched child stem, colon lead-in, sentence ending in a period, and bulleted list |
