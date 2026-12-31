@@ -2286,6 +2286,18 @@ fn a_heading_has_an_element_of_its_own() {
         findings_of("heading-text", "heading-text-layout-controls"),
         []
     );
+    assert_eq!(
+        contexts(id, "heading-text-bold-over-labels"),
+        [(
+            1,
+            "\"LIST OF ATTORNEYS AND GUARDIANS\" is larger than most of the text, and bold"
+                .to_string()
+        )]
+    );
+    assert_eq!(
+        findings_of("heading-text", "heading-text-bold-over-labels-controls"),
+        []
+    );
 }
 
 /// Side-by-side column headings tagged before their columns and a heading with a short
@@ -3347,6 +3359,18 @@ fn a_sentence_that_goes_on_in_the_next_paragraph_is_a_warning() {
     let report = Scanner::scan_bytes(&build(name), name, None).expect("scan");
     assert_eq!(report.results.pdfua.status, "passed");
     assert_eq!(findings_of("paragraph-text", "paragraph-text-other"), []);
+    assert_eq!(
+        contexts("paragraph-text/split", "paragraph-text-split-comma"),
+        [(
+            1,
+            "The next paragraph goes on with \"click a file in this archive to view it.\""
+                .to_string(),
+        )]
+    );
+    assert_eq!(
+        findings_of("paragraph-text", "paragraph-text-split-comma-controls"),
+        []
+    );
 }
 
 /// A paragraph element holds one paragraph (Matterhorn 01-006).

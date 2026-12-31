@@ -2413,6 +2413,8 @@ fixtures! { structure;
     "heading-text-split-controls" => "valid look-alikes for split-heading checks: two-column headings, a plain word beside a heading, a mismatched-font prefix, a sentence-ending large paragraph above a heading, and body-sized text above a heading", headings::split_controls;
     "heading-text-untagged-other" => "no heading, and lines in large or bold letters that are none: the text of a figure, a term, a source, a date, names, a sentence, a number, a list, and a line above an address", headings::other;
     "heading-text-in-text" => "headings that are in one element with their text: one in a paragraph, and four in a section without other tags", headings::in_text;
+    "heading-text-bold-over-labels" => "a form with small field labels and a single paragraph combining a centered bold heading with regular-weight multi-line instructions", headings::bold_over_labels;
+    "heading-text-bold-over-labels-controls" => "valid look-alikes when small labels lower the usual text size: a tagged heading, wrapped bold first-line prose, and mid-paragraph bold text", headings::bold_over_labels_controls;
     "heading-text-not-in-text" => "bold lines in an element that are no headings: the start of a sentence, its end, a name with its address, a label, the first row of a table without tags, and the first words of an item", headings::not_in_text;
     "heading-text-title-above-labels" => "a form without headings: its title has only labels below it, and a line in the same element", headings::title_above_labels;
     "heading-text-headers-beside" => "no heading, and the headers of a table without tags beside each other at the top of the page", headings::headers_beside;
@@ -6949,6 +6951,38 @@ fixtures! { place;
     "reading-order-in-paragraph" => "paragraphs whose parts are in the wrong order: a line after the one below it, also on a page with /Rotate 90, and words of a line that come from its end to its start, also in a line that is slanted", paragraphs::wrong_order;
     "reading-order-in-paragraph-other" => "paragraphs in a good order: with a large initial letter, a raised number, a second column, single characters that go up the page, and Hebrew letters from the right to the left", paragraphs::right_order;
     "paragraph-text-split" => "sentences that go on in the next paragraph: on the next page, below a picture, on each line with single and with double spacing, and in the next column", paragraphs::split;
+    "paragraph-text-split-comma" => "a short comma-terminated clause split across two centered paragraphs before its lowercase completing sentence", || {
+        let mut d = basic();
+        let p1 = d.elem(None, "P");
+        d.text(p1, 0, 165.0, 620.0, 14.0, "If you already have the Reader app,");
+        let p2 = d.elem(None, "P");
+        d.text(p2, 0, 151.0, 600.0, 14.0, "click a file in this archive to view it.");
+        d.finish()
+    };
+    "paragraph-text-split-comma-controls" => "valid short comma-terminated paragraphs that must stay quiet: salutation, uppercase continuation, short non-sentence fragment, and short line with room to fit", || {
+        let mut d = basic();
+        // 1. Short salutation (< 4 words)
+        let a1 = d.elem(None, "P");
+        d.text(a1, 0, 72.0, 700.0, 12.0, "Dear applicant,");
+        let a2 = d.elem(None, "P");
+        d.text(a2, 0, 72.0, 684.0, 12.0, "please return the signed form by Monday.");
+        // 2. Comma followed by uppercase start
+        let b1 = d.elem(None, "P");
+        d.text(b1, 0, 165.0, 640.0, 14.0, "If you already have Reader 8,");
+        let b2 = d.elem(None, "P");
+        d.text(b2, 0, 151.0, 620.0, 14.0, "Click a file in this archive to view it.");
+        // 3. Comma followed by a short non-sentence fragment
+        let c1 = d.elem(None, "P");
+        d.text(c1, 0, 165.0, 580.0, 14.0, "If you already have Reader 8,");
+        let c2 = d.elem(None, "P");
+        d.text(c2, 0, 151.0, 560.0, 14.0, "see page two");
+        // 4. Short comma line with ample horizontal room for the next word
+        let d1 = d.elem(None, "P");
+        d.text(d1, 0, 72.0, 520.0, 12.0, "Before opening the file,");
+        let d2 = d.elem(None, "P");
+        d.text(d2, 0, 72.0, 504.0, 12.0, "check that all four attachments are included in the folder today.");
+        d.finish()
+    };
     "paragraph-text-other" => "paragraphs that do not go on: sentences that end, labels, short lines, a word between boxes, web addresses, an index, columns, and texts far below, in another size and in another part", paragraphs::whole;
     "paragraph-text-several" => "elements with two paragraphs that are further from each other than their lines, also with a single line above or below", paragraphs::several;
     "paragraph-text-several-in-parts" => "texts of several paragraphs in other elements than P: in a Sect, in a type that is not standard and goes on on the next page, in an LBody with a raised number, and in a Div with Japanese text", paragraphs::several_in_parts;
