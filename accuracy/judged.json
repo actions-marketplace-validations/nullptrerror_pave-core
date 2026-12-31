@@ -452,6 +452,30 @@
         "why": "Table header cell \"Purpose of Revision\" is tagged as a Figure with generic Alt=\"Chart\"."
       }
     ],
+    "artifact-text/header-title": [
+      {
+        "file": "GSA/Assets.Section508.gov/assets/files/508_Leadership_Core_Competency_Model.pdf",
+        "page": 1,
+        "bounds": [
+          72,
+          538,
+          406,
+          559
+        ],
+        "is": "right"
+      },
+      {
+        "file": "italia/pianotriennale-ict.italia.it/assets/pdf/2024-2026/DPCM_12_gennaio_2024.pdf",
+        "page": 1,
+        "bounds": [
+          94,
+          737,
+          507,
+          768
+        ],
+        "is": "right"
+      }
+    ],
     "artifact-text/in-body": [
       {
         "file": "UglyToad/PdfPig/src/UglyToad.PdfPig.Tests/Integration/Documents/ClipPathLetterFilter-Test1.pdf",
@@ -7229,6 +7253,56 @@
           323
         ],
         "element": "Workbook/Worksheet/Table/TR[148]",
+        "is": "right"
+      }
+    ],
+    "table-shape/missing-row-span": [
+      {
+        "file": "etalab/site-aic-v2/site/static/img/suivi-et-évaluation-du-programme-eig.pdf",
+        "page": 6,
+        "bounds": [
+          81,
+          253,
+          552,
+          369
+        ],
+        "element": "Document/Table[1]/TBody/TR[1]/TD",
+        "is": "right"
+      },
+      {
+        "file": "usds/techfar-hub-website-v3/tech-far-hub/static/assets/files/TechFAR Handbook_2014-08-07.pdf",
+        "page": 14,
+        "bounds": [
+          67,
+          533,
+          114,
+          689
+        ],
+        "element": "Part/Table[9]/TR[1]/TD[1]",
+        "is": "right"
+      },
+      {
+        "file": "usds/techfar-hub-website-v3/tech-far-hub/static/assets/files/TechFAR Handbook_2014-08-07.pdf",
+        "page": 27,
+        "bounds": [
+          67,
+          549,
+          114,
+          679
+        ],
+        "element": "Part/Table[19]/TR[1]/TD[1]",
+        "is": "right"
+      },
+      {
+        "file": "usds/techfar-hub-website-v3/tech-far-hub/static/assets/files/TechFAR Handbook_2014-08-07.pdf",
+        "page": 27,
+        "bounds": [
+          67,
+          124,
+          114,
+          229
+        ],
+        "element": "Part/Table[20]/TR[1]/TD[1]",
         "is": "right"
       }
     ],

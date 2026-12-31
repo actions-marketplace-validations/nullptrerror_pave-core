@@ -391,6 +391,8 @@ Clauses: ISO 14289-1:2014, 7.1; Matterhorn 01-004
 
 **Text of the page is marked as decoration.** Everybody sees this text, but a screen reader skips it. People do not even notice that something is missing.
 
+- `artifact-text/header-title` is a warning: Check whether the title-sized text marked as an artifact in the top margin belongs in the reading order.
+  **Fix:** If readers need the text, tag it, for example as P. If it only decorates or repeats something, leave it.
 - `artifact-text/in-body` is a warning: Body text is marked as an artifact, so assistive technology skips it.
   **Fix:** If readers need the text, tag it, for example as P. If it only decorates or repeats something, leave it.
 - `artifact-text/only-sentence` is a warning: Check whether the sentence marked as an artifact belongs in the reading order.
@@ -815,6 +817,7 @@ Clauses: Matterhorn 15-001; WCAG 2.2, 1.3.1 (A); Matterhorn 15-004
 **Table with rows of different lengths.** If a cell is missing, all cells after it move by one. A screen reader then reads the header of the wrong column with them.
 
 - `table-shape/irregular-row` fails or is a warning for PDF/UA and WCAG: Table row spans a different number of columns than the rest of the table.
+- `table-shape/missing-row-span` is a warning: Table cell visually spans multiple rows but does not declare /RowSpan.
 
 **Fix:** Give each row the same number of columns. Cells over several columns or rows need `/ColSpan` or `/RowSpan`.
 

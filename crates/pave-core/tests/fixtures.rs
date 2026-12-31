@@ -4009,6 +4009,21 @@ fn irregular_rows_are_told_by_the_width_that_most_rows_have() {
         let found = issue.occurrences[0].context.as_deref();
         assert_eq!(found, Some(expected), "{name}");
     }
+    assert_eq!(
+        contexts(
+            "table-shape/missing-row-span",
+            "struct-table-missing-row-span"
+        ),
+        [(
+            1,
+            "Cell visually covers 2 rows above empty placeholder cell(s) without /RowSpan"
+                .to_string()
+        )]
+    );
+    assert_eq!(
+        findings_of("table-shape", "struct-table-missing-row-span-controls"),
+        []
+    );
 }
 
 /// The parts of tables, rubies and warichus are judged by ISO 32000-1, Tables 337 and 338. A part
@@ -4574,6 +4589,45 @@ fn sparse_artifact_warns_only_for_the_sentence_below_the_title() {
             .issues
             .iter()
             .any(|issue| issue.id.starts_with("artifact-text/"))
+        {
+            alerts.push(case);
+        }
+    }
+    assert!(alerts.is_empty(), "unexpected warnings for {alerts:?}");
+}
+
+#[test]
+fn top_margin_artifact_warns_only_for_sole_hidden_title() {
+    use fixture_suite::cases::header_title_case;
+
+    let report = Scanner::scan_bytes(&header_title_case("title"), "title", None).unwrap();
+    let group = report
+        .issues
+        .iter()
+        .find(|issue| issue.id == "artifact-text/header-title")
+        .expect("title");
+    assert_eq!(group.standards, ["quality"]);
+    assert_eq!(group.status, "warning");
+    assert_eq!(group.occurrence_count, 1);
+    assert_eq!(group.occurrences[0].page_number, Some(1));
+    assert_eq!(
+        group.occurrences[0].context.as_deref(),
+        Some("\"Annual Leadership Competency Model\"")
+    );
+
+    let mut alerts = Vec::new();
+    for case in [
+        "with-h1",
+        "with-larger-p-title",
+        "repeated-in-body",
+        "watermark",
+        "same-size",
+    ] {
+        let report = Scanner::scan_bytes(&header_title_case(case), case, None).unwrap();
+        if report
+            .issues
+            .iter()
+            .any(|issue| issue.id == "artifact-text/header-title")
         {
             alerts.push(case);
         }

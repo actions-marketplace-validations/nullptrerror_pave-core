@@ -10,6 +10,58 @@ use super::{
 };
 use lopdf::{dictionary, Object, Stream};
 
+/// A tagged document whose top margin holds a title-sized artifact above body text.
+pub fn header_title_case(case: &str) -> Vec<u8> {
+    let mut d = Doc::new();
+    let header_text = match case {
+        "watermark" => "CONFIDENTIAL",
+        "with-larger-p-title" => "Repository Public Access",
+        _ => "Annual Leadership Competency Model",
+    };
+    let header_size = if case == "same-size" { 10.0 } else { 18.0 };
+    d.draw(
+        0,
+        &format!(
+            "/Artifact <</Type /Pagination /Subtype /Header>> BDC BT /F1 {header_size} Tf 72 720 Td {} Tj ET EMC",
+            pdf_str(header_text)
+        ),
+    );
+    if case == "with-h1" {
+        let h1 = d.elem(None, "H1");
+        d.text(h1, 0, 72.0, 640.0, 10.0, "Overview");
+    } else if case == "with-larger-p-title" {
+        let title_p = d.elem(None, "P");
+        d.text(
+            title_p,
+            0,
+            72.0,
+            640.0,
+            15.0,
+            "Actual Manuscript Title in Body",
+        );
+    } else if case == "repeated-in-body" {
+        let p = d.elem(None, "P");
+        d.text(p, 0, 72.0, 640.0, 10.0, header_text);
+    }
+    let lines = [
+        "Organizations coordinate shared accessibility goals across teams.",
+        "Programs review procurement standards and agency compliance metrics.",
+        "Staff members maintain clear documentation for public systems.",
+        "Teams evaluate digital services with assistive technologies.",
+        "Coordinators share training guidance across regional offices.",
+        "Managers align operational planning with statutory timelines.",
+        "Analysts track progress through quarterly milestone reviews.",
+        "Designers verify heading structure and reading order carefully.",
+        "Engineers test contrast and keyboard access before release.",
+        "Auditors document findings clearly for remediation teams.",
+    ];
+    for (idx, line) in lines.iter().enumerate() {
+        let p = d.elem(None, "P");
+        d.text(p, 0, 72.0, 600.0 - 16.0 * idx as f32, 10.0, line);
+    }
+    d.finish()
+}
+
 /// A short one-page notice whose only instruction sits under the title.
 pub fn sparse_notice(case: &str) -> Vec<u8> {
     let mut d = Doc::new();
@@ -1807,6 +1859,8 @@ fixtures! { basics;
         d.draw(0, &format!("/Artifact BMC /P <</MCID {mcid}>> BDC BT /F1 12 Tf 72 620 Td {} Tj ET EMC EMC", pdf_str("Tagged text in an artifact.")));
         d.finish()
     };
+    "content-artifact-header-title" => "a document with no tagged headings whose sole title sits in the top margin as a pagination header artifact", || header_title_case("title");
+    "content-artifact-header-title-controls" => "a document whose top-margin masthead artifact sits above a larger tagged paragraph title, which must not trigger artifact-text/header-title", || header_title_case("with-larger-p-title");
     "content-artifact-only-sentence" => "a one-page notice whose only instruction is marked as a layout artifact under the heading", || sparse_notice("instructions");
     "content-artifact-page-design" => "three pages, each with the same artifacts: a line of text upwards in the left margin and a word across the middle", || {
         let mut d = basic();
@@ -2710,6 +2764,67 @@ fixtures! { structure;
         for (r, y) in [(0, 620.0), (1, 600.0)] { let tr = d.elem(Some(t), "TR"); for c in 0..(2 - r) {
             let cell = d.elem(Some(tr), if r == 0 { "TH" } else { "TD" }); if r == 0 { d.set(cell, "A", dictionary! { "O" => "Table", "Scope" => "Column" }); }
             d.text(cell, 0, 72.0 + 120.0 * c as f32, y, 12.0, "Cell"); } }
+        d.finish()
+    };
+    "struct-table-missing-row-span" => "a table where a cell visually covers two rows above an empty placeholder cell without declaring /RowSpan", || {
+        let mut d = basic();
+        let t = d.elem(None, "Table");
+        let tr0 = d.elem(Some(t), "TR");
+        let td00 = d.elem(Some(tr0), "TD");
+        let box_mcid = d.mcid(td00, 0);
+        d.draw(0, &format!("/Span <</MCID {box_mcid}>> BDC q 0.92 0.92 0.92 rg 66 548 48 112 re f Q EMC"));
+        d.text(td00, 0, 82.0, 598.0, 12.0, "1");
+        let td01 = d.elem(Some(tr0), "TD");
+        d.text(td01, 0, 124.0, 636.0, 12.0, "Question about agile procurement methods.");
+        d.text(td01, 0, 124.0, 620.0, 12.0, "How do teams define clear outcomes?");
+        let tr1 = d.elem(Some(t), "TR");
+        let _td10_empty = d.elem(Some(tr1), "TD");
+        let td11 = d.elem(Some(tr1), "TD");
+        d.text(td11, 0, 124.0, 578.0, 12.0, "Answer explaining iterative delivery.");
+        d.text(td11, 0, 124.0, 562.0, 12.0, "Agencies focus on measurable user value.");
+        d.finish()
+    };
+    "struct-table-missing-row-span-controls" => "valid tables that must not trigger table-shape/missing-row-span: declared /RowSpan 2, unspanned cell above an empty cell, and a full-table background rect", || {
+        let mut d = basic();
+        // 1. Properly declared /RowSpan 2.
+        let t1 = d.elem(None, "Table");
+        let tr0 = d.elem(Some(t1), "TR");
+        let td00 = d.elem(Some(tr0), "TD");
+        d.set(td00, "A", dictionary! { "O" => "Table", "RowSpan" => 2 });
+        let id1 = d.mcid(td00, 0);
+        d.draw(0, &format!("/Span <</MCID {id1}>> BDC q 0.92 0.92 0.92 rg 66 600 48 100 re f Q EMC"));
+        d.text(td00, 0, 82.0, 646.0, 12.0, "1");
+        let td01 = d.elem(Some(tr0), "TD");
+        d.text(td01, 0, 124.0, 672.0, 12.0, "Question one");
+        let tr1 = d.elem(Some(t1), "TR");
+        let td11 = d.elem(Some(tr1), "TD");
+        d.text(td11, 0, 124.0, 616.0, 12.0, "Answer one");
+
+        // 2. Normal unspanned cell above a legitimately empty cell in row 2.
+        let t2 = d.elem(None, "Table");
+        let r0 = d.elem(Some(t2), "TR");
+        let c00 = d.elem(Some(r0), "TD");
+        d.text(c00, 0, 72.0, 520.0, 12.0, "North");
+        let c01 = d.elem(Some(r0), "TD");
+        d.text(c01, 0, 160.0, 520.0, 12.0, "10 units");
+        let r1 = d.elem(Some(t2), "TR");
+        let _c10 = d.elem(Some(r1), "TD");
+        let c11 = d.elem(Some(r1), "TD");
+        d.text(c11, 0, 160.0, 496.0, 12.0, "12 units");
+
+        // 3. Full-table background rect overlapping sibling columns horizontally.
+        let t3 = d.elem(None, "Table");
+        let w0 = d.elem(Some(t3), "TR");
+        let wc00 = d.elem(Some(w0), "TD");
+        let wid = d.mcid(wc00, 0);
+        d.draw(0, &format!("/Span <</MCID {wid}>> BDC q 0.95 0.95 0.95 rg 66 360 320 80 re f Q EMC"));
+        d.text(wc00, 0, 72.0, 412.0, 12.0, "Group");
+        let wc01 = d.elem(Some(w0), "TD");
+        d.text(wc01, 0, 160.0, 412.0, 12.0, "First item");
+        let w1 = d.elem(Some(t3), "TR");
+        let _wc10 = d.elem(Some(w1), "TD");
+        let wc11 = d.elem(Some(w1), "TD");
+        d.text(wc11, 0, 160.0, 376.0, 12.0, "Second item");
         d.finish()
     };
     "struct-table-th-no-scope" => "a table with header cells in the first row and column, no Scope or Headers", || {
