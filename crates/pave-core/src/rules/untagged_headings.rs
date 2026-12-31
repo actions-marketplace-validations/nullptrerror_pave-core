@@ -7,10 +7,15 @@
 //! from heading to heading and miss the others.
 
 use crate::collector::IssueCollector;
-use crate::content_model::{union, PageContent};
+use crate::content_model::{union, union_all, LeafKind, PageContent};
+use crate::context::ValidationContext;
 use crate::fasthash::{FastMap, FastSet};
 use crate::models::{quoted, Bounds, Occurrence};
+use crate::rules::artifacted::{body, intersects};
+use crate::rules::link_color::link_areas;
 use crate::rules::lists::{start_of_text, trimmed};
+use crate::rules::readable::is_shown;
+use crate::rules::text::page_by_number;
 use crate::rules::texts::{Block, Texts, Usual, LONGEST, PLAIN, SMALLER};
 use crate::structure_model::{ContentRef, StructureModel};
 
@@ -112,7 +117,18 @@ fn is_entry(text: &str) -> bool {
 impl Block {
     /// Whether the text alone can be a heading.
     fn is_title(&self) -> bool {
-        let text = trimmed(&self.text);
+        self.is_title_with_period(false)
+    }
+
+    /// Whether the text alone can be a heading, optionally permitting a trailing period for
+    /// explicit numbered/step headings followed directly by matching sub-items.
+    fn is_title_with_period(&self, allow_period: bool) -> bool {
+        let raw = trimmed(&self.text);
+        let text = if allow_period {
+            raw.strip_suffix('.').map_or(raw, trimmed)
+        } else {
+            raw
+        };
         let letters = text.chars().filter(|c| c.is_alphabetic()).count();
         self.characters <= LONGEST
             && self.lines <= MOST_LINES
@@ -361,11 +377,449 @@ fn has_multiple_rows(model: &StructureModel, table: usize) -> bool {
     false
 }
 
+/// Lazily caches thin horizontal path boxes and link annotation boxes per upright page to detect
+/// standalone underlined subsection headings without scanning paths on pages that have no
+/// candidates.
+struct UnderlineCache<'a> {
+    ctx: &'a ValidationContext<'a>,
+    pages: &'a [PageContent],
+    lines: FastMap<u32, Option<Vec<Bounds>>>,
+    links: FastMap<u32, Vec<Bounds>>,
+}
+
+impl<'a> UnderlineCache<'a> {
+    fn new(ctx: &'a ValidationContext<'a>, pages: &'a [PageContent]) -> Self {
+        Self {
+            ctx,
+            pages,
+            lines: FastMap::default(),
+            links: FastMap::default(),
+        }
+    }
+
+    fn has_link_relation(model: &StructureModel, element: usize) -> bool {
+        if std::iter::once(element)
+            .chain(model.ancestors(element))
+            .any(|idx| model.elements[idx].mapped == "Link")
+        {
+            return true;
+        }
+        let mut stack = vec![element];
+        let mut seen = 0usize;
+        while let Some(idx) = stack.pop() {
+            seen += 1;
+            if seen > 64 {
+                return true;
+            }
+            if model.elements[idx].mapped == "Link" {
+                return true;
+            }
+            stack.extend(model.kid_elements(idx));
+        }
+        false
+    }
+
+    fn page_lines(&mut self, page_num: u32) -> Option<&[Bounds]> {
+        let entry = self.lines.entry(page_num).or_insert_with(|| {
+            let page = page_by_number(self.pages, page_num)?;
+            if page.rotation % 360 != 0 {
+                return None;
+            }
+            let mut rules = Vec::new();
+            for leaf in page.painted() {
+                if leaf.kind != LeafKind::Path || !is_shown(leaf) {
+                    continue;
+                }
+                let before = rules.len();
+                for key in ["subpaths", "strokeSubpaths"] {
+                    let Some(paths) = leaf.raw.view(key).and_then(|v| v.packed_subpaths()) else {
+                        continue;
+                    };
+                    for pts in paths {
+                        let pts = pts.map(|[x, y]| Bounds::new(x, y, x, y));
+                        if let Some(area) = union_all(pts) {
+                            let b = area.in_order();
+                            if b.height() <= 3.0 && b.width() >= 12.0 {
+                                rules.push(b);
+                            }
+                        }
+                    }
+                }
+                if rules.len() == before {
+                    if let Some(area) = leaf.union() {
+                        let b = area.in_order();
+                        if b.height() <= 3.0 && b.width() >= 12.0 {
+                            rules.push(b);
+                        }
+                    }
+                }
+            }
+            Some(rules)
+        });
+        entry.as_deref()
+    }
+
+    fn overlaps_link(&mut self, page_num: u32, bounds: &Bounds) -> bool {
+        let links = self.links.entry(page_num).or_insert_with(|| {
+            page_by_number(self.pages, page_num)
+                .map(|page| link_areas(self.ctx, page))
+                .unwrap_or_default()
+        });
+        links.iter().any(|l| {
+            let l = l.in_order();
+            l.left < bounds.right
+                && bounds.left < l.right
+                && l.bottom < bounds.top
+                && bounds.bottom < l.top
+        })
+    }
+
+    fn is_in_margin(&self, page_num: u32, bounds: &Bounds) -> bool {
+        let Some(page) = page_by_number(self.pages, page_num) else {
+            return false;
+        };
+        let Some(area) = page.crop_box.or(page.media_box).map(Bounds::in_order) else {
+            return false;
+        };
+        !intersects(bounds, &body(&area))
+    }
+
+    /// Whether `block` is a standalone single-line underlined subsection heading directly above
+    /// multi-line regular body prose `below`.
+    fn is_underlined_heading(
+        &mut self,
+        model: &StructureModel,
+        block: &Block,
+        below: &Block,
+        usual: &Usual,
+        repeated: &FastSet<&str>,
+    ) -> bool {
+        if block.lines != 1 || block.is_part || usual.is_unlike(block) || !block.is_title() {
+            return false;
+        }
+        if block.size < SMALLER * usual.size
+            || usual.is_unlike(below)
+            || below.lines < 2
+            || below.characters < LEAST_BELOW * below.lines
+            || block.bounds.bottom < below.bounds.top
+            || (block.bounds.left - below.bounds.left).abs() > 2.0 * block.size
+        {
+            return false;
+        }
+        let text = trimmed(&block.text);
+        if (repeated.contains(text) && self.is_in_margin(block.page, &block.bounds))
+            || text.ends_with(':')
+            || !text.starts_with(|c: char| c.is_alphanumeric() || is_opening(c))
+            || text.chars().filter(|c| c.is_alphabetic()).count() < 4
+            || text.contains("://")
+            || text.contains('@')
+            || text.to_ascii_lowercase().contains("www.")
+            || Self::has_link_relation(model, block.element)
+        {
+            return false;
+        }
+        if self.overlaps_link(block.page, &block.bounds) {
+            return false;
+        }
+        let Some(rules) = self.page_lines(block.page) else {
+            return false;
+        };
+        let max_h = (0.25 * block.size).clamp(0.5, 2.5);
+        let x_tol = 0.6 * block.size;
+        let y_tol = 0.35 * block.size;
+        let has_underline = rules.iter().any(|r| {
+            r.height() <= max_h
+                && r.bottom >= block.bounds.bottom - y_tol
+                && r.top <= block.bounds.bottom + y_tol
+                && (r.left - block.bounds.left).abs() <= x_tol
+                && (r.right - block.bounds.right).abs() <= x_tol
+        });
+        if !has_underline {
+            return false;
+        }
+        // Reject when the body paragraph underneath also carries underline/ruled lines.
+        let body_underlined = rules.iter().any(|r| {
+            r.height() <= max_h
+                && r.top >= below.bounds.bottom - y_tol
+                && r.bottom <= below.bounds.top + y_tol
+                && r.right > below.bounds.left
+                && r.left < below.bounds.right
+        });
+        !body_underlined
+    }
+}
+
+/// Lazily caches non-white filled horizontal banner rectangles per upright page to locate
+/// standalone bold headings centered or placed inside shaded section header bars.
+struct BannerCache<'a> {
+    pages: &'a [PageContent],
+    banners: FastMap<u32, Option<Vec<Bounds>>>,
+}
+
+impl<'a> BannerCache<'a> {
+    fn new(pages: &'a [PageContent]) -> Self {
+        Self {
+            pages,
+            banners: FastMap::default(),
+        }
+    }
+
+    fn page_banners(&mut self, page_num: u32) -> Option<&[Bounds]> {
+        let entry = self.banners.entry(page_num).or_insert_with(|| {
+            let page = page_by_number(self.pages, page_num)?;
+            if page.rotation % 360 != 0 {
+                return None;
+            }
+            let mut rects = Vec::new();
+            for leaf in page.painted() {
+                if leaf.kind != LeafKind::Path || !is_shown(leaf) {
+                    continue;
+                }
+                let filled = leaf
+                    .operator
+                    .as_deref()
+                    .is_some_and(|op| matches!(op, "f" | "F" | "f*" | "B" | "B*" | "b" | "b*"));
+                if !filled || leaf.raw.get_f64("fillAlpha").unwrap_or(1.0) < 0.1 {
+                    continue;
+                }
+                let Some([r, g, b]) = leaf.raw.get_rgb("fillColor") else {
+                    continue;
+                };
+                if r >= 0.94 && g >= 0.94 && b >= 0.94 {
+                    continue;
+                }
+                let before = rects.len();
+                if let Some(paths) = leaf.raw.view("subpaths").and_then(|v| v.packed_subpaths()) {
+                    for pts in paths {
+                        let pts = pts.map(|[x, y]| Bounds::new(x, y, x, y));
+                        if let Some(area) = union_all(pts) {
+                            let b = area.in_order();
+                            if b.width() >= 200.0 && (10.0..=60.0).contains(&b.height()) {
+                                rects.push(b);
+                            }
+                        }
+                    }
+                }
+                if rects.len() == before {
+                    if let Some(area) = leaf.union() {
+                        let b = area.in_order();
+                        if b.width() >= 200.0 && (10.0..=60.0).contains(&b.height()) {
+                            rects.push(b);
+                        }
+                    }
+                }
+            }
+            Some(rects)
+        });
+        entry.as_deref()
+    }
+
+    /// Whether `blocks[at]` is a standalone bold section heading sitting alone inside a wide
+    /// non-white shaded banner rectangle directly above regular-weight body or form prose.
+    fn is_shaded_banner_heading(
+        &mut self,
+        blocks: &[Block],
+        at: usize,
+        usual: &Usual,
+        repeated: &FastSet<&str>,
+    ) -> bool {
+        let block = &blocks[at];
+        if block.is_part
+            || !block.is_bold
+            || block.lines > 2
+            || !block.is_title()
+            || block.size < 0.75 * usual.size
+        {
+            return false;
+        }
+        let text = trimmed(&block.text);
+        if text.ends_with(':')
+            || !text.starts_with(|c: char| c.is_alphanumeric() || is_opening(c))
+            || text.split_whitespace().count() < 2
+            || text.chars().filter(|c| c.is_alphabetic()).count() < 8
+            || repeated.contains(text)
+        {
+            return false;
+        }
+        let Some(banners) = self.page_banners(block.page) else {
+            return false;
+        };
+        let mut enclosing: Option<Bounds> = None;
+        for &banner in banners {
+            let contains = banner.left <= block.bounds.left + 2.0
+                && banner.right >= block.bounds.right - 2.0
+                && banner.bottom <= block.bounds.bottom + 2.0
+                && banner.top >= block.bounds.top - 2.0;
+            if !contains
+                || banner.width() < 1.5 * block.bounds.width()
+                || banner.height() > block.bounds.height() + 2.5 * block.size
+            {
+                continue;
+            }
+            let has_other_text = blocks.iter().enumerate().any(|(j, other)| {
+                j != at
+                    && other.page == block.page
+                    && other.bounds.right > banner.left + 1.0
+                    && other.bounds.left < banner.right - 1.0
+                    && other.bounds.top > banner.bottom + 1.0
+                    && other.bounds.bottom < banner.top - 1.0
+            });
+            if !has_other_text {
+                enclosing = Some(banner);
+                break;
+            }
+        }
+        let Some(banner) = enclosing else {
+            return false;
+        };
+        let closest = blocks
+            .iter()
+            .enumerate()
+            .filter(|&(j, other)| {
+                j != at
+                    && other.page == block.page
+                    && other.bounds.top <= banner.bottom + 0.5 * block.last.height()
+                    && overlaps_x(&banner, &other.bounds)
+            })
+            .max_by(|(_, a), (_, b)| a.bounds.top.total_cmp(&b.bounds.top));
+        let Some((_, below)) = closest else {
+            return false;
+        };
+        let gap = banner.bottom - below.bounds.top;
+        let row_chars: usize = blocks
+            .iter()
+            .enumerate()
+            .filter(|&(j, other)| {
+                j != at
+                    && other.page == block.page
+                    && !usual.is_unlike(other)
+                    && on_same_row(&below.bounds, &other.bounds)
+                    && overlaps_x(&banner, &other.bounds)
+            })
+            .map(|(_, other)| other.characters)
+            .sum();
+        !usual.is_unlike(below)
+            && row_chars >= LEAST_BELOW
+            && gap >= -0.5 * block.last.height()
+            && gap <= FURTHEST * block.last.height().max(below.last.height())
+            && below.size >= SMALLER * usual.size
+            && (row_chars > LONGEST || !is_entry(&below.text))
+    }
+}
+
+/// Parses a leading keyword + section/step number (e.g. `"Step 4 (optional)."` -> `("step", 4)`).
+fn keyword_section_stem(text: &str) -> Option<(String, u32, usize)> {
+    const KEYWORDS: &[&str] = &[
+        "step",
+        "part",
+        "section",
+        "article",
+        "chapter",
+        "phase",
+        "stage",
+        "schedule",
+        "appendix",
+        "etapa",
+        "parte",
+        "sección",
+        "seccion",
+        "kapitel",
+        "abschnitt",
+        "teil",
+        "schritt",
+        "étape",
+        "etape",
+    ];
+    let s = trimmed(text);
+    let mut parts = s.split_whitespace();
+    let kw = parts.next()?;
+    let lower = kw.to_lowercase();
+    if !KEYWORDS.contains(&lower.as_str()) {
+        return None;
+    }
+    let after_kw = s[kw.len()..].trim_start();
+    let digits_end = after_kw
+        .find(|c: char| !c.is_ascii_digit())
+        .unwrap_or(after_kw.len());
+    if digits_end == 0 || digits_end > 3 {
+        return None;
+    }
+    let n: u32 = after_kw[..digits_end].parse().ok()?;
+    if n == 0 {
+        return None;
+    }
+    let consumed = s.len() - after_kw.len() + digits_end;
+    Some((lower, n, consumed))
+}
+
+/// Whether `block` is a bold single-line keyword-numbered section/step heading ending with a
+/// period (such as `"Step 4 (optional)."`) directly above a regular body paragraph beginning with
+/// a matching sub-step label (such as `"Step 4(a)."` or `"Step 4.1."`).
+fn is_substep_period_heading(block: &Block, below: &Block, usual: &Usual) -> bool {
+    if block.is_part
+        || !block.is_bold
+        || block.lines != 1
+        || block.has_gap
+        || !usual.is_unlike(block)
+        || usual.is_unlike(below)
+        || below.lines < 2
+        || below.characters < LEAST_BELOW * below.lines
+    {
+        return false;
+    }
+    let text = trimmed(&block.text);
+    if !text.ends_with('.')
+        || !block.is_title_with_period(true)
+        || text.split_whitespace().count() > 6
+    {
+        return false;
+    }
+    let Some((kw, n, consumed)) = keyword_section_stem(text) else {
+        return false;
+    };
+    // The heading itself must end the number cleanly (space, period, or parenthetical note, not a
+    // sub-step like "Step 4(a).").
+    let rest = &text[consumed..];
+    if !(rest == "." || rest.starts_with(char::is_whitespace)) {
+        return false;
+    }
+    let below_text = trimmed(&below.text);
+    let Some((b_kw, b_n, b_consumed)) = keyword_section_stem(below_text) else {
+        return false;
+    };
+    if b_kw != kw || b_n != n {
+        return false;
+    }
+    let b_rest = &below_text[b_consumed..];
+    // Match sub-step markers: "(a)", "(1)", ".1", "-1", "a." / "a)"
+    if let Some(after_paren) = b_rest.strip_prefix('(') {
+        let mut chars = after_paren.chars();
+        return chars.next().is_some_and(|c| c.is_ascii_alphanumeric())
+            && chars.next() == Some(')');
+    }
+    if let Some(after_dot) = b_rest.strip_prefix('.') {
+        return after_dot.chars().next().is_some_and(|c| c.is_ascii_digit());
+    }
+    if let Some(after_dash) = b_rest.strip_prefix('-') {
+        return after_dash
+            .chars()
+            .next()
+            .is_some_and(|c| c.is_ascii_alphanumeric());
+    }
+    let mut chars = b_rest.chars();
+    chars.next().is_some_and(|c| c.is_ascii_alphabetic())
+        && chars
+            .next()
+            .is_some_and(|c| matches!(c, '.' | ')' | ' ' | '\t'))
+}
+
 /// Those of `paragraphs`, which are sorted, whose text starts a part of the document, each with how
 /// it differs from the rest of the text. For those that look like the tagged headings (`is_alike`),
 /// a line below them is enough. The others can also be a line of a title page or a box of a chart.
 pub(super) fn starts_of_parts(
+    ctx: &ValidationContext,
     model: &StructureModel,
+    pages: &[PageContent],
     Texts { blocks, usual, .. }: &Texts,
     paragraphs: &[usize],
     is_alike: impl Fn(usize) -> bool,
@@ -466,21 +920,35 @@ pub(super) fn starts_of_parts(
         });
         !has_row_peer && page_tables.iter().any(|table| block.is_above(table, 0.0))
     };
+    let mut underline_cache = UnderlineCache::new(ctx, pages);
+    let mut underlined_starts: Vec<(usize, &'static str)> = Vec::new();
+    for (at, block) in blocks.iter().enumerate() {
+        if paragraphs.binary_search(&block.element).is_ok() {
+            if let Some(below) = text_below(blocks, at, usual) {
+                if underline_cache.is_underlined_heading(model, block, below, usual, &repeated) {
+                    underlined_starts.push((block.element, "is underlined"));
+                }
+            }
+        }
+    }
     let starts = blocks.iter().enumerate().filter(|(at, block)| {
         let text = trimmed(&block.text);
         let is_paragraph = |below: &Block| {
             let is_full = below.characters >= LEAST_BELOW * below.lines;
             below.lines > 1 && is_full || text.starts_with(char::is_numeric)
         };
+        let below = text_below(blocks, *at, usual);
+        let substep_period =
+            below.is_some_and(|below| is_substep_period_heading(block, below, usual));
         paragraphs.binary_search(&block.element).is_ok()
             && !block.is_part
             && usual.is_unlike(block)
-            && block.is_title()
+            && (block.is_title() || substep_period)
             && text.starts_with(|c: char| c.is_alphanumeric() || is_opening(c))
             // This can be the label of a field or of a list.
             && !text.ends_with(':')
-            && (text_below(blocks, *at, usual)
-                .is_some_and(|below| is_alike(block.element) || is_paragraph(below))
+            && (substep_period
+                || below.is_some_and(|below| is_alike(block.element) || is_paragraph(below))
                 || above_table(*at, block)
                 || chapter_banner(*at, block))
     });
@@ -495,6 +963,7 @@ pub(super) fn starts_of_parts(
     let starts = larger.into_iter().chain(bold.map(|(block, _)| block));
     let mut starts: Vec<_> = starts
         .map(|block| (block.element, how(block, usual)))
+        .chain(underlined_starts)
         .collect();
     starts.sort_unstable();
     starts.dedup_by_key(|&mut (element, _)| element);
@@ -633,10 +1102,51 @@ fn nested_list_in(model: &StructureModel, li: usize) -> Option<usize> {
     None
 }
 
+/// Finds a following sibling `L` element immediately after `li`'s parent `L` (skipping empty
+/// paragraphs) when `li` is the last non-empty `LI` in its parent list.
+fn following_sibling_list(
+    model: &StructureModel,
+    pages: &[PageContent],
+    li: usize,
+) -> Option<usize> {
+    let parent_l = model.elements[li].parent?;
+    if model.elements[parent_l].mapped != "L" {
+        return None;
+    }
+    let has_later_li = model
+        .kid_elements(parent_l)
+        .skip_while(|&k| k != li)
+        .skip(1)
+        .any(|k| model.elements[k].mapped == "LI" && has_item_content(model, pages, k));
+    if has_later_li {
+        return None;
+    }
+    let container = model.elements[parent_l].parent?;
+    for sib in model
+        .kid_elements(container)
+        .skip_while(|&k| k != parent_l)
+        .skip(1)
+    {
+        if model.elements[sib].mapped == "L" {
+            return Some(sib);
+        }
+        if has_item_content(model, pages, sib) {
+            return None;
+        }
+    }
+    None
+}
+
 /// Whether `blocks[at]` is a heading-styled numbered section `LI` in a multi-item list whose
-/// body holds a nested sub-list of matching sub-section items (e.g. `8.0 Related Procedures`
-/// wrapping `8.1 ...`, or `8.5 Running the DNA Size Marker` wrapping `8.5.1 ...`).
-fn is_nested_section_heading(model: &StructureModel, blocks: &[Block], at: usize) -> bool {
+/// body holds a nested sub-list (or is immediately followed by a sibling sub-list) of matching
+/// sub-section items (e.g. `8.0 Related Procedures` wrapping `8.1 ...`, or `3. DEFINITIONS.`
+/// followed by `3.1. ...`).
+fn is_nested_section_heading(
+    model: &StructureModel,
+    pages: &[PageContent],
+    blocks: &[Block],
+    at: usize,
+) -> bool {
     let block = &blocks[at];
     if block.is_part || model.elements[block.element].mapped != "LI" {
         return false;
@@ -648,7 +1158,9 @@ fn is_nested_section_heading(model: &StructureModel, blocks: &[Block], at: usize
     let Some(parent_num) = section_number(text) else {
         return false;
     };
-    let Some(nested_l) = nested_list_in(model, block.element) else {
+    let sub_l = nested_list_in(model, block.element)
+        .or_else(|| following_sibling_list(model, pages, block.element));
+    let Some(nested_l) = sub_l else {
         return false;
     };
     for next in blocks[at + 1..].iter().take(6) {
@@ -747,6 +1259,7 @@ pub(super) fn check_list_headings(
 }
 
 pub(super) fn check_untagged_headings(
+    ctx: &ValidationContext,
     model: &StructureModel,
     pages: &[PageContent],
     texts: &Texts,
@@ -773,34 +1286,50 @@ pub(super) fn check_untagged_headings(
     };
     let title = title(blocks, usual);
     let repeated = repeated(blocks);
+    let mut underline_cache = UnderlineCache::new(ctx, pages);
+    let mut banner_cache = BannerCache::new(pages);
     for (at, block) in blocks.iter().enumerate() {
-        let (id, caption, is_list_item, is_nested_section) =
-            if is(block.element, "P") && !block.is_part {
-                (
-                    "heading-text/in-paragraph",
-                    "Paragraph looks like a heading but is not tagged as one",
-                    false,
-                    false,
-                )
-            } else if is(block.element, "LI") && is_nested_section_heading(model, blocks, at) {
-                (
-                    "heading-text/in-list",
-                    "List item looks like a heading but is not tagged as one",
-                    true,
-                    true,
-                )
-            } else if is(block.element, "LI") && is_only_item(model, pages, block.element) {
-                (
-                    "heading-text/in-list",
-                    "List item looks like a heading but is not tagged as one",
-                    true,
-                    false,
-                )
-            } else {
-                continue;
-            };
-        let heading_styled =
-            usual.is_unlike(block) || is_nested_section && usual.is_less_bold_after_prefix(block);
+        let (id, caption, is_list_item, is_nested_section) = if is(block.element, "P")
+            && !block.is_part
+        {
+            (
+                "heading-text/in-paragraph",
+                "Paragraph looks like a heading but is not tagged as one",
+                false,
+                false,
+            )
+        } else if is(block.element, "LI") && is_nested_section_heading(model, pages, blocks, at) {
+            (
+                "heading-text/in-list",
+                "List item looks like a heading but is not tagged as one",
+                true,
+                true,
+            )
+        } else if is(block.element, "LI") && is_only_item(model, pages, block.element) {
+            (
+                "heading-text/in-list",
+                "List item looks like a heading but is not tagged as one",
+                true,
+                false,
+            )
+        } else {
+            continue;
+        };
+        let below_block = text_below(blocks, at, usual);
+        let is_underlined = !is_list_item
+            && !is_nested_section
+            && !texts.entries.contains(&block.element)
+            && below_block.is_some_and(|below| {
+                underline_cache.is_underlined_heading(model, block, below, usual, &repeated)
+            });
+        let shaded_banner = !is_list_item
+            && !is_nested_section
+            && !texts.entries.contains(&block.element)
+            && banner_cache.is_shaded_banner_heading(blocks, at, usual, &repeated);
+        let heading_styled = usual.is_unlike(block)
+            || is_underlined
+            || shaded_banner
+            || is_nested_section && usual.is_less_bold_after_prefix(block);
         let visual_below = || {
             if is_list_item || is_nested_section {
                 return false;
@@ -837,19 +1366,34 @@ pub(super) fn check_untagged_headings(
                     || below.characters > LONGEST
                     || !is_entry(&below.text))
         };
+        let substep_period = !is_list_item
+            && !is_nested_section
+            && below_block.is_some_and(|below| is_substep_period_heading(block, below, usual));
+        let all_caps_section = is_nested_section && {
+            let t = trimmed(&block.text);
+            !t.contains(char::is_lowercase)
+                && t.chars().filter(|c| c.is_uppercase()).count() >= LEAST_LETTERS
+        };
         if !heading_styled
-            || !block.is_title()
+            || !block.is_title_with_period(all_caps_section || substep_period)
             || texts.entries.contains(&block.element)
             || block.size < SMALLER * usual.size && repeated.contains(trimmed(&block.text))
             || !is_nested_section
-                && text_below(blocks, at, usual).is_none()
+                && !is_underlined
+                && !shaded_banner
+                && !substep_period
+                && below_block.is_none()
                 && !has_table(block, is_list_item)
                 && title != Some(at)
                 && !visual_below()
         {
             continue;
         }
-        let how = how(block, usual);
+        let how = if is_underlined {
+            "is underlined"
+        } else {
+            how(block, usual)
+        };
         let place = Occurrence::at(Some(block.page), Some(block.bounds)).in_element(block.element);
         let context = format!("{} {how}", quoted(trimmed(&block.text)));
         collector.add_issue(id, caption, "warning", &["quality"], place.about(context));

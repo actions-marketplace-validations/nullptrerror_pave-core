@@ -2152,6 +2152,21 @@ fn a_title_is_tagged_as_a_heading() {
             vec!["\"MOTION TO DISMISS APPLICATION\" is bold"],
         ),
         ("heading-text-out-of-order-controls", vec![]),
+        (
+            "heading-text-underlined",
+            vec!["\"Trade Agreements\" is underlined"],
+        ),
+        ("heading-text-underlined-controls", vec![]),
+        (
+            "heading-text-shaded-banner",
+            vec!["\"ORDER OF THE COURT (for court use only)\" is bold"],
+        ),
+        ("heading-text-shaded-banner-controls", vec![]),
+        (
+            "heading-text-step-period",
+            vec!["\"Step 4 (optional).\" is bold"],
+        ),
+        ("heading-text-step-period-controls", vec![]),
     ] {
         let report = Scanner::scan_bytes(&build(name), name, None).expect("scan");
         let mut issues = report.issues.iter();
@@ -2223,6 +2238,10 @@ fn a_document_without_headings_shows_its_untagged_ones() {
     assert_eq!(
         findings_of("heading-text", "heading-text-list-sections-controls"),
         []
+    );
+    assert_eq!(
+        contexts("heading-text/in-list", "heading-text-sibling-sublist"),
+        [(1, "\"2. DEFINITIONS AND TERMS.\" is bold".to_string())]
     );
     let other = "heading-text-untagged-other";
     assert_eq!(contexts("heading-text/in-paragraph", other), []);

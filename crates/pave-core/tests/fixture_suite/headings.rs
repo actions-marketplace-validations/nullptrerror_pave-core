@@ -1843,3 +1843,444 @@ pub fn bold_over_labels_controls() -> Vec<u8> {
     );
     d.finish()
 }
+
+/// Draws a thin filled horizontal underline rectangle directly under a line of text.
+fn draw_underline(d: &mut Doc, owner: Option<lopdf::ObjectId>, x: f32, y: f32, w: f32) {
+    let rect = format!("q 0 g {x:.2} {y:.2} {w:.2} 0.60 re f Q");
+    if let Some(el) = owner {
+        let id = d.mcid(el, 0);
+        d.draw(0, &format!("/P <</MCID {id}>> BDC {rect} EMC"));
+    } else {
+        d.draw(0, &format!("/Artifact BMC {rect} EMC"));
+    }
+}
+
+/// Regular-weight same-size standalone underlined subsection headings directly above multi-line
+/// body paragraphs (both in a headed document and in a document without headings).
+pub fn underlined() -> Vec<u8> {
+    let mut d = with_bold_font();
+    let h1 = d.elem(None, "H1");
+    d.text_in(h1, 0, "B", 72.0, 740.0, 18.0, &pdf_str("Annual Report"));
+    let intro = d.elem(None, "P");
+    d.text(intro, 0, 72.0, 712.0, 12.0, LONG);
+    d.text(intro, 0, 72.0, 696.0, 12.0, END);
+
+    // Underlined subsection heading matching text width tightly (PaveBox advance = 0.6 * size).
+    let sub = d.elem(None, "P");
+    let sub_text = "Trade Agreements";
+    d.text(sub, 0, 72.0, 664.0, 12.0, sub_text);
+    draw_underline(&mut d, Some(sub), 72.0, 661.5, sub_text.len() as f32 * 7.2);
+    let body = d.elem(None, "P");
+    d.text(body, 0, 72.0, 642.0, 12.0, LONG);
+    d.text(body, 0, 72.0, 626.0, 12.0, END);
+    d.finish()
+}
+
+/// Valid look-alikes with underlines that must not trigger `heading-text/in-paragraph`:
+/// - an underlined `Link` element above body prose;
+/// - an underlined URL above body prose;
+/// - a short line above a full-width horizontal divider rule;
+/// - an underlined standalone line above a single-line short label;
+/// - an underlined line above body prose that itself contains an underline.
+pub fn underlined_controls() -> Vec<u8> {
+    let mut d = with_bold_font();
+    let h1 = d.elem(None, "H1");
+    d.text_in(h1, 0, "B", 72.0, 740.0, 18.0, &pdf_str("Annual Report"));
+    let intro = d.elem(None, "P");
+    d.text(intro, 0, 72.0, 712.0, 12.0, LONG);
+    d.text(intro, 0, 72.0, 696.0, 12.0, END);
+
+    // 1. Underlined Link element above a paragraph.
+    let link_p = d.elem(None, "P");
+    let link = d.elem(Some(link_p), "Link");
+    let link_text = "Reference Document";
+    d.text(link, 0, 72.0, 664.0, 12.0, link_text);
+    draw_underline(&mut d, None, 72.0, 661.5, link_text.len() as f32 * 7.2);
+    let b1 = d.elem(None, "P");
+    d.text(b1, 0, 72.0, 642.0, 12.0, LONG);
+    d.text(b1, 0, 72.0, 626.0, 12.0, END);
+
+    // 2. Underlined URL text above a paragraph.
+    let url_p = d.elem(None, "P");
+    let url_text = "https://example.org/guide";
+    d.text(url_p, 0, 72.0, 594.0, 12.0, url_text);
+    draw_underline(&mut d, None, 72.0, 591.5, url_text.len() as f32 * 7.2);
+    let b2 = d.elem(None, "P");
+    d.text(b2, 0, 72.0, 572.0, 12.0, LONG);
+    d.text(b2, 0, 72.0, 556.0, 12.0, END);
+
+    // 3. Short line above a full-width horizontal divider rule (rule far wider than text).
+    let rule_p = d.elem(None, "P");
+    d.text(rule_p, 0, 72.0, 524.0, 12.0, "Summary");
+    draw_underline(&mut d, None, 72.0, 521.5, 450.0);
+    let b3 = d.elem(None, "P");
+    d.text(b3, 0, 72.0, 502.0, 12.0, LONG);
+    d.text(b3, 0, 72.0, 486.0, 12.0, END);
+
+    // 4. Underlined text above a single-line short label.
+    let lbl_h = d.elem(None, "P");
+    let lbl_text = "Contact Office";
+    d.text(lbl_h, 0, 72.0, 454.0, 12.0, lbl_text);
+    draw_underline(&mut d, None, 72.0, 451.5, lbl_text.len() as f32 * 7.2);
+    let lbl_v = d.elem(None, "P");
+    d.text(lbl_v, 0, 72.0, 434.0, 12.0, "Room 204, Main Hall");
+
+    // 5. Underlined line above body prose that itself has an underline.
+    let u_h = d.elem(None, "P");
+    let notice_text = "Important Notice";
+    d.text(u_h, 0, 72.0, 394.0, 12.0, notice_text);
+    draw_underline(&mut d, None, 72.0, 391.5, notice_text.len() as f32 * 7.2);
+    let b5 = d.elem(None, "P");
+    d.text(b5, 0, 72.0, 372.0, 12.0, LONG);
+    draw_underline(&mut d, None, 72.0, 369.5, LONG.len() as f32 * 7.2);
+    d.text(b5, 0, 72.0, 356.0, 12.0, END);
+    d.finish()
+}
+
+/// An unheaded form where a two-line bold section heading (with a slightly smaller parenthetical
+/// subtitle) sits centered inside a wide gray shaded banner directly above left-aligned inline
+/// form text that does not horizontally overlap the centered title text.
+pub fn shaded_banner() -> Vec<u8> {
+    let mut d = with_bold_font();
+    // Establish usual body text size (12pt regular).
+    d.para(None, 0, 720.0, LONG);
+    d.para(None, 0, 704.0, END);
+
+    // Wide gray shaded banner bar enclosing centered 11pt/10pt bold title + subtitle.
+    d.draw(0, "/Artifact BMC q 0.78 g 36 200 540 36 re f Q EMC");
+    let banner_h = d.elem(None, "P");
+    d.text_in(
+        banner_h,
+        0,
+        "B",
+        250.0,
+        220.0,
+        11.0,
+        &pdf_str("ORDER OF THE COURT"),
+    );
+    d.text_in(
+        banner_h,
+        0,
+        "B",
+        260.0,
+        206.0,
+        10.0,
+        &pdf_str("(for court use only)"),
+    );
+
+    // Inline form text directly below the banner, starting left of the centered title.
+    let row_a = d.elem(None, "P");
+    d.text(row_a, 0, 48.0, 176.0, 12.0, "After hearing, the motion is");
+    let row_b = d.elem(None, "P");
+    d.text(row_b, 0, 270.0, 176.0, 12.0, "allowed");
+    let row_c = d.elem(None, "P");
+    d.text(row_c, 0, 340.0, 176.0, 12.0, "denied");
+    d.finish()
+}
+
+/// Valid look-alikes for shaded-banner untagged headings:
+/// - a white filled rectangle (not shaded) enclosing centered bold text;
+/// - a stroked empty border box (not filled) enclosing centered bold text;
+/// - two side-by-side bold headers sharing the same gray shaded bar;
+/// - a tall shaded panel rather than a heading bar;
+/// - a gray shaded banner with no body text below it.
+pub fn shaded_banner_controls() -> Vec<u8> {
+    let mut d = with_bold_font();
+    d.para(None, 0, 740.0, LONG);
+    d.para(None, 0, 724.0, END);
+
+    // 1. White filled rectangle around centered 10pt bold text (below SMALLER * 12pt).
+    d.draw(0, "/Artifact BMC q 1 g 36 620 540 24 re f Q EMC");
+    let white_h = d.elem(None, "P");
+    d.text_in(
+        white_h,
+        0,
+        "B",
+        260.0,
+        628.0,
+        10.0,
+        &pdf_str("White Box Label"),
+    );
+    let p1 = d.elem(None, "P");
+    d.text(p1, 0, 48.0, 598.0, 12.0, "After hearing, the motion is");
+
+    // 2. Stroked border rectangle (unfilled).
+    d.draw(0, "/Artifact BMC q 0 G 36 530 540 24 re S Q EMC");
+    let stroke_h = d.elem(None, "P");
+    d.text_in(
+        stroke_h,
+        0,
+        "B",
+        260.0,
+        538.0,
+        10.0,
+        &pdf_str("Stroked Box Label"),
+    );
+    let p2 = d.elem(None, "P");
+    d.text(p2, 0, 48.0, 508.0, 12.0, "After hearing, the motion is");
+
+    // 3. Two side-by-side bold labels inside the same gray bar (table header row look-alike).
+    d.draw(0, "/Artifact BMC q 0.80 g 36 440 540 24 re f Q EMC");
+    let col_l = d.elem(None, "P");
+    d.text_in(col_l, 0, "B", 60.0, 448.0, 10.0, &pdf_str("First Column"));
+    let col_r = d.elem(None, "P");
+    d.text_in(col_r, 0, "B", 340.0, 448.0, 10.0, &pdf_str("Second Column"));
+    let p3 = d.elem(None, "P");
+    d.text(p3, 0, 48.0, 418.0, 12.0, "After hearing, the motion is");
+
+    // 4. Tall shaded box (> heading banner height).
+    d.draw(0, "/Artifact BMC q 0.85 g 36 260 540 100 re f Q EMC");
+    let tall_h = d.elem(None, "P");
+    d.text_in(
+        tall_h,
+        0,
+        "B",
+        260.0,
+        304.0,
+        10.0,
+        &pdf_str("Tall Panel Label"),
+    );
+    let p4 = d.elem(None, "P");
+    d.text(p4, 0, 48.0, 238.0, 12.0, "After hearing, the motion is");
+
+    // 5. Shaded banner at bottom with no text below it.
+    d.draw(0, "/Artifact BMC q 0.78 g 36 120 540 24 re f Q EMC");
+    let end_h = d.elem(None, "P");
+    d.text_in(
+        end_h,
+        0,
+        "B",
+        260.0,
+        128.0,
+        10.0,
+        &pdf_str("Footer Banner Bar"),
+    );
+    d.finish()
+}
+
+/// A headed document where a standalone bold period-terminated step heading (`Step 4 (optional).`)
+/// sits directly above a multi-line body paragraph starting with its matching sub-step (`Step 4(a).`).
+pub fn step_period() -> Vec<u8> {
+    let mut d = with_bold_font();
+    let h1 = d.elem(None, "H1");
+    d.text_in(
+        h1,
+        0,
+        "B",
+        72.0,
+        740.0,
+        16.0,
+        &pdf_str("Specific Instructions"),
+    );
+    let intro = d.elem(None, "P");
+    d.text(intro, 0, 72.0, 710.0, 10.0, LONG);
+    d.text(intro, 0, 72.0, 696.0, 10.0, END);
+
+    let step4 = d.elem(None, "P");
+    d.text_in(
+        step4,
+        0,
+        "B",
+        72.0,
+        660.0,
+        10.0,
+        &pdf_str("Step 4 (optional)."),
+    );
+    let sub = d.elem(None, "P");
+    d.text_in(sub, 0, "B", 72.0, 644.0, 10.0, &pdf_str("Step 4(a)."));
+    d.text(
+        sub,
+        0,
+        140.0,
+        644.0,
+        10.0,
+        "Enter in this step the total amount of any other income",
+    );
+    d.text(
+        sub,
+        0,
+        72.0,
+        630.0,
+        10.0,
+        "you expect to receive during the year from outside sources.",
+    );
+    d.finish()
+}
+
+/// An unheaded document where a bold ALL-CAPS numbered section `LI` ending in a period sits at the
+/// end of a list immediately before a sibling `L` containing matching numbered sub-sections.
+pub fn sibling_sublist() -> Vec<u8> {
+    let mut d = with_bold_font();
+    let l1 = d.elem(None, "L");
+    let li1 = d.elem(Some(l1), "LI");
+    let lb1 = d.elem(Some(li1), "LBody");
+    d.text(
+        lb1,
+        0,
+        72.0,
+        730.0,
+        10.0,
+        "1. GRANT. The provider grants a limited non-exclusive license",
+    );
+    d.text(
+        lb1,
+        0,
+        72.0,
+        716.0,
+        10.0,
+        "to install and operate the software under these agreement terms.",
+    );
+
+    let li2 = d.elem(Some(l1), "LI");
+    let lb2 = d.elem(Some(li2), "LBody");
+    d.text_in(
+        lb2,
+        0,
+        "B",
+        72.0,
+        690.0,
+        10.0,
+        &pdf_str("2. DEFINITIONS AND TERMS."),
+    );
+
+    let blank = d.elem(None, "P");
+    d.text(blank, 0, 72.0, 678.0, 10.0, " ");
+
+    let l2 = d.elem(None, "L");
+    let sub1 = d.elem(Some(l2), "LI");
+    let sub1_b = d.elem(Some(sub1), "LBody");
+    d.text(
+        sub1_b,
+        0,
+        90.0,
+        662.0,
+        10.0,
+        "2.1. Application License. An application license permits",
+    );
+    d.text(
+        sub1_b,
+        0,
+        90.0,
+        648.0,
+        10.0,
+        "installation on a single production server for internal use.",
+    );
+    let sub2 = d.elem(Some(l2), "LI");
+    let sub2_b = d.elem(Some(sub2), "LBody");
+    d.text(
+        sub2_b,
+        0,
+        90.0,
+        628.0,
+        10.0,
+        "2.2. Named User License. Each user must be uniquely named.",
+    );
+
+    for i in 0..4 {
+        d.para(None, 0, 580.0 - 16.0 * i as f32, TEXT);
+    }
+    d.finish()
+}
+
+/// Valid look-alikes for period-terminated step headings and sibling lists that must stay quiet:
+/// sentence ending in a period without matching sub-step, mismatched step number, sub-step header,
+/// and non-child sibling list.
+pub fn step_period_controls() -> Vec<u8> {
+    let mut d = with_bold_font();
+    let h1 = d.elem(None, "H1");
+    d.text_in(h1, 0, "B", 72.0, 740.0, 16.0, &pdf_str("General Guidance"));
+
+    // 1. Bold period-terminated step sentence above regular prose without matching sub-step.
+    let p1 = d.elem(None, "P");
+    d.text_in(
+        p1,
+        0,
+        "B",
+        72.0,
+        700.0,
+        10.0,
+        &pdf_str("Step 2 is required."),
+    );
+    let b1 = d.elem(None, "P");
+    d.text(b1, 0, 72.0, 684.0, 10.0, LONG);
+    d.text(b1, 0, 72.0, 670.0, 10.0, END);
+
+    // 2. Bold step heading above mismatched sub-step number (Step 4 -> Step 5(a)).
+    let p2 = d.elem(None, "P");
+    d.text_in(
+        p2,
+        0,
+        "B",
+        72.0,
+        636.0,
+        10.0,
+        &pdf_str("Step 4 (optional)."),
+    );
+    let b2 = d.elem(None, "P");
+    d.text(
+        b2,
+        0,
+        72.0,
+        620.0,
+        10.0,
+        "Step 5(a). Enter the additional amount for the next",
+    );
+    d.text(
+        b2,
+        0,
+        72.0,
+        606.0,
+        10.0,
+        "reporting period on the attached worksheet line.",
+    );
+
+    // 3. Bold sub-step itself (Step 4(a).) above another sub-step (Step 4(b).).
+    let p3 = d.elem(None, "P");
+    d.text_in(p3, 0, "B", 72.0, 572.0, 10.0, &pdf_str("Step 4(a)."));
+    let b3 = d.elem(None, "P");
+    d.text(
+        b3,
+        0,
+        72.0,
+        556.0,
+        10.0,
+        "Step 4(b). Enter deductions from the worksheet below",
+    );
+    d.text(
+        b3,
+        0,
+        72.0,
+        542.0,
+        10.0,
+        "to reduce withholding across the remaining periods.",
+    );
+
+    // 4. Multi-item list ending in an ALL-CAPS period item followed by a sibling list with non-child numbers.
+    let l1 = d.elem(None, "L");
+    let li1 = d.elem(Some(l1), "LI");
+    let lb1 = d.elem(Some(li1), "LBody");
+    d.text(
+        lb1,
+        0,
+        72.0,
+        500.0,
+        10.0,
+        "1. FIRST ITEM. Standard clause text.",
+    );
+    let li2 = d.elem(Some(l1), "LI");
+    let lb2 = d.elem(Some(li2), "LBody");
+    d.text_in(lb2, 0, "B", 72.0, 480.0, 10.0, &pdf_str("2. SECOND ITEM."));
+    let l2 = d.elem(None, "L");
+    let li3 = d.elem(Some(l2), "LI");
+    let lb3 = d.elem(Some(li3), "LBody");
+    d.text(
+        lb3,
+        0,
+        72.0,
+        460.0,
+        10.0,
+        "3. THIRD ITEM. Continuation item at same level.",
+    );
+
+    d.finish()
+}
