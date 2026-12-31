@@ -2086,6 +2086,13 @@ fn a_heading_element_holds_one_heading() {
         contexts("heading-text/split", "heading-text-split-controls"),
         []
     );
+    assert_eq!(
+        contexts("heading-text/split", "heading-text-split-columns"),
+        [(
+            1,
+            "The next heading goes on with Social Security No. of Insured".to_string()
+        )]
+    );
 }
 
 /// If the title is larger than all other headings of level 1, those are parts of what it names.
@@ -2323,6 +2330,22 @@ fn a_heading_has_an_element_of_its_own() {
         ]
     );
     assert_eq!(findings_of("heading-text", "heading-text-not-in-text"), []);
+    assert_eq!(
+        findings_of("heading-text", "heading-text-faq-checkbox-controls"),
+        []
+    );
+    assert_eq!(
+        contexts(
+            "heading-text/paragraph",
+            "heading-text-faq-checkbox-positive"
+        )
+        .len(),
+        1
+    );
+    assert_eq!(
+        contexts("heading-text/in-text", "heading-text-faq-checkbox-positive"),
+        [(1, "\"Eligibility requirements\" is bold".to_string())]
+    );
     let title = "\"Request for a tree\" is larger than most of the text, and bold";
     assert_eq!(
         contexts(id, "heading-text-title-above-labels"),
@@ -2961,6 +2984,7 @@ fn a_reversed_reading_order_is_a_warning() {
     assert_eq!(prose_up.len(), 1, "got {prose_up:?}");
     assert!(prose_up[0].1.contains("5 consecutive lines"));
     assert!(findings_of("reading-order", "reading-order-upwards-prose-controls").is_empty());
+    assert!(findings_of("reading-order", "reading-order-upwards-diagram-controls").is_empty());
 }
 
 /// Form fields tagged before their labels or stacked bottom-to-top are warnings pointing to the
@@ -5029,6 +5053,7 @@ fn body_text_as_an_artifact_is_told_from_page_design() {
         ("content-artifact-page-design", 0),
         ("content-artifact-text-each-page", 3),
         ("content-artifact-text-body", 1),
+        ("content-artifact-logo-glyphs", 1),
     ] {
         let report = Scanner::scan_bytes(&build(name), name, None).expect("scan");
         let found = report.issues.iter();
@@ -7207,6 +7232,13 @@ fn placeholders_are_no_descriptions() {
             "annot-field-placeholders-controls"
         ),
         Vec::<String>::new()
+    );
+    assert_eq!(
+        contexts(
+            "field-name-quality/placeholder",
+            "annot-field-matching-label"
+        ),
+        ["The name is \"Combo box\"", "The name is \"1\""]
     );
     for name in [
         "text-alt-placeholders",

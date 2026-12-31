@@ -226,7 +226,7 @@
       {"id":"heading-start/not-h1","caption":"Document does not start with a level 1 heading","example":"headings-first-h2","statuses":["failed"],"standards":["pdfua"],"fix":"Make the first heading an H1."}
     ]},
     {"rule": "heading-levels", "title": "Heading level that is left out", "why": "After level 2 comes level 4: did somebody miss a heading, or is there none? People who cannot see the page have no way to tell.", "references": ["ISO 14289-1:2014, 7.4.2","Matterhorn 14-003","WCAG 2.2, 1.3.1 (A)"], "findings": [
-      {"id":"heading-levels/skipped","caption":"Heading is more than one level below the heading before it","example":"headings-skip-level","statuses":["failed","warning"],"standards":["pdfua","quality"],"fix":"Do not leave out a level: H2 comes after H1, and H3 after H2. Choose the level by the meaning of the heading, not by its size."}
+      {"id":"heading-levels/skipped","caption":"Heading is more than one level below the heading before it","example":"heading-text-faq-checkbox-controls","statuses":["failed","warning"],"standards":["pdfua","quality"],"fix":"Do not leave out a level: H2 comes after H1, and H3 after H2. Choose the level by the meaning of the heading, not by its size."}
     ]},
     {"rule": "heading-style", "title": "Two kinds of heading tags in one document", "why": "H gets its level from the sections around it, and H1 to H6 have it in their name. With both, programs work out different levels.", "references": ["ISO 14289-1:2014, 7.4.4","Matterhorn 14-007"], "findings": [
       {"id":"heading-style/mixed","caption":"Document mixes unnumbered (H) and numbered (H1, H2, ...) headings","example":"headings-h-and-hn","statuses":["failed"],"standards":["pdfua"],"fix":"Use only H1 to H6 in the whole document, and no H."}
@@ -429,7 +429,7 @@
       {"id":"field-name/missing","caption":"Form field has no accessible name (/TU or /Alt)","example":"annot-button-caption","statuses":["failed"],"standards":["pdfua","wcag"],"fix":"Write what to fill in into the tooltip of the field (`/TU`), such as \"Date of birth\"."}
     ]},
     {"rule": "field-name-quality", "title": "Form field with a name such as “Text1”", "why": "The program that made the form gave the name. It is read aloud, but does not say what belongs into the field.", "references": ["WCAG 2.2, 4.1.2 (A)"], "findings": [
-      {"id":"field-name-quality/placeholder","caption":"Name of the form field (/TU) looks like a placeholder","example":"annot-field-placeholders-more","statuses":["warning"],"standards":["quality"],"fix":"Replace the tooltip (`/TU`) by one that says what to fill in, such as \"Date of birth\"."}
+      {"id":"field-name-quality/placeholder","caption":"Name of the form field (/TU) looks like a placeholder","example":"annot-field-matching-label","statuses":["warning"],"standards":["quality"],"fix":"Replace the tooltip (`/TU`) by one that says what to fill in, such as \"Date of birth\"."}
     ]},
     {"rule": "field-label", "title": "Form field without a label", "why": "The label ties the words on the page to the field. PDF/UA-2 asks for it or for a description, so that people know what to fill in.", "references": ["ISO 14289-2:2024, 8.10.2.3"], "findings": [
       {"id":"field-label/actions","caption":"Form field with actions has no description (/Contents)","example":"ua2-fields","statuses":["failed"],"standards":["pdfua"],"fix":"Write into `/Contents` of the field what it is for and what its actions do."},
