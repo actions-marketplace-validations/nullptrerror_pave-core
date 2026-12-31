@@ -6,18 +6,22 @@
 //! consistency (`ISO 32000-1`, 14.7.4.4).
 
 use crate::collector::IssueCollector;
-use crate::content_model::PageContent;
+use crate::content_model::{LeafKind, PageContent};
+use crate::fasthash::{FastMap, FastSet};
 use crate::models::{quoted, Occurrence};
 use crate::pdf_utils::{
     get_array, get_dict_entry, get_name_string, get_rect, get_str, string_key, StringKey,
 };
 use crate::rules::annotations::is_type;
+use crate::rules::artifacted::text as leaf_text;
+use crate::rules::contrast::{effective_font_size_pt, is_bold_font, is_drawn_bold};
 use crate::rules::placeholder::is_no_description;
 use crate::rules::readable::Readable;
 use crate::rules::tag_use::kids_of;
+use crate::rules::text::page_by_number;
 use crate::structure_model::{kids, ContentRef, Kid, StructureModel};
 use lopdf::Object;
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::BTreeMap;
 use std::ops::Range;
 
 const UA_WCAG: &[&str] = &["pdfua", "wcag"];
@@ -277,7 +281,7 @@ impl TableShape {
 
 /// The width that most rows with cells have. Of several, it is the one that comes first.
 fn most_common(widths: &[i128]) -> i128 {
-    let mut counts: HashMap<i128, usize> = HashMap::new();
+    let mut counts: FastMap<i128, usize> = FastMap::default();
     for &width in widths {
         *counts.entry(width).or_default() += 1;
     }
@@ -297,11 +301,11 @@ struct HeaderPlaces {
     /// Those whose place shows what they apply to: they start a row, or have no data cell in their
     /// rows or in their columns. An empty cell holds no data, such as the one in the corner of a
     /// table.
-    clear: HashSet<usize>,
+    clear: FastSet<usize>,
     /// Those with data in their columns and not even an empty data cell in their rows.
-    only_columns: HashSet<usize>,
+    only_columns: FastSet<usize>,
     /// Those with data in their rows and not even an empty data cell in their columns.
-    only_rows: HashSet<usize>,
+    only_rows: FastSet<usize>,
 }
 
 /// Looks at the places of the header cells of a table. `span` reads a `RowSpan` or `ColSpan`.
@@ -580,13 +584,13 @@ fn check_split_line_rows(
         digits > 0 && letters == 0
     };
     let role = |i: usize| model.elements[i].mapped.as_str();
-    let rotated: HashMap<u32, bool> = pages
+    let rotated: FastMap<u32, bool> = pages
         .iter()
         .map(|p| (p.page_number, p.rotation != 0))
         .collect();
     let mut row_infos: Vec<RowInfo> = Vec::with_capacity(rows.len());
     let mut max_pop = 0usize;
-    let mut page_bounds: HashMap<u32, crate::models::Bounds> = HashMap::new();
+    let mut page_bounds: FastMap<u32, crate::models::Bounds> = FastMap::default();
 
     for &r in rows {
         let mut has_rowspan = false;
@@ -784,8 +788,8 @@ fn check_headers_outside_table(
     }
 
     // Measure column horizontal spans from row 0 and populated data rows on the same page.
-    let mut col_x: HashMap<i64, (f64, f64)> = HashMap::new();
-    let mut col_has_data: HashSet<i64> = HashSet::new();
+    let mut col_x: FastMap<i64, (f64, f64)> = FastMap::default();
+    let mut col_has_data: FastSet<i64> = FastSet::default();
     for (r_idx, &r) in rows.iter().enumerate() {
         let mut c_col = 0i64;
         for cell in kids_of(model, r)
@@ -893,7 +897,7 @@ fn check_headers_outside_table(
         if band.windows(2).any(|w| w[0].1.right > w[1].1.left + 2.0) {
             continue;
         }
-        let mut covered_blank_cols: HashSet<i64> = HashSet::new();
+        let mut covered_blank_cols: FastSet<i64> = FastSet::default();
         let mut matched_boxes: Vec<crate::models::Bounds> = Vec::new();
         for &(_, b) in &band {
             let mut single_match: Option<i64> = None;
@@ -938,6 +942,196 @@ fn check_headers_outside_table(
             );
             return;
         }
+    }
+}
+
+/// Collects visible text, whether every non-blank text leaf is bold, and the maximum font size
+/// inside a single table cell (stopping at any nested `Table`).
+fn cell_text_style(
+    model: &StructureModel,
+    pages: &[PageContent],
+    cell: usize,
+) -> Option<(String, bool, f64)> {
+    let mut text = String::new();
+    let mut all_bold = true;
+    let mut max_pt = 0.0_f64;
+    let mut has_text = false;
+    let mut stack = vec![cell];
+    while let Some(idx) = stack.pop() {
+        if idx != cell && model.elements[idx].mapped == "Table" {
+            continue;
+        }
+        for kid in model.elements[idx].kids.iter().rev() {
+            match *kid {
+                Kid::Element(c) => stack.push(c),
+                Kid::Content(ci) => {
+                    let Some(ContentRef::Mcid {
+                        page: Some(pg),
+                        stream,
+                        mcid,
+                        ..
+                    }) = model.elements[idx].content.get(ci)
+                    else {
+                        continue;
+                    };
+                    let Some(page) = page_by_number(pages, *pg) else {
+                        continue;
+                    };
+                    let Some(leaves) = page.sequence_leaves(*stream, *mcid) else {
+                        continue;
+                    };
+                    for &leaf_idx in leaves {
+                        let leaf = &page.leaves[leaf_idx];
+                        if leaf.kind != LeafKind::Text || leaf.artifact {
+                            continue;
+                        }
+                        let mut leaf_has_nonblank = false;
+                        for s in 0..leaf.string_count() {
+                            let piece: String = leaf_text(leaf, s).collect();
+                            let trimmed = piece.trim();
+                            if trimmed.is_empty() {
+                                continue;
+                            }
+                            leaf_has_nonblank = true;
+                            if text.len() < 120 {
+                                if !text.is_empty() && !text.ends_with(char::is_whitespace) {
+                                    text.push(' ');
+                                }
+                                text.push_str(trimmed);
+                            }
+                        }
+                        if leaf_has_nonblank {
+                            has_text = true;
+                            let pt = effective_font_size_pt(leaf);
+                            max_pt = max_pt.max(pt);
+                            let bold = is_bold_font(model.doc, leaf) || is_drawn_bold(leaf, pt);
+                            all_bold &= bold;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    has_text.then_some((text, all_bold, max_pt))
+}
+
+/// Checks whether a regular multi-column table with header cells uses two or more full-width bold
+/// spanning `TD` rows to label groups of regular-weight data rows instead of tagging them as `TH`
+/// (ISO 14289-1, 7.5; WCAG 2.2, 1.3.1).
+fn check_group_row_headers(
+    model: &StructureModel,
+    pages: &[PageContent],
+    readable: &Readable,
+    rows: &[usize],
+    usual: i128,
+    span: impl Fn(usize, &'static [u8]) -> i64,
+    collector: &mut IssueCollector,
+) {
+    if usual < 3 || rows.len() < 4 {
+        return;
+    }
+    let role = |i: usize| model.elements[i].mapped.as_str();
+    let has_th = rows
+        .iter()
+        .any(|&r| kids_of(model, r).into_iter().any(|c| role(c) == "TH"));
+    if !has_th {
+        return;
+    }
+
+    let mut candidates: Vec<(usize, String)> = Vec::new();
+    for i in 1..rows.len() - 1 {
+        let cells: Vec<usize> = kids_of(model, rows[i])
+            .into_iter()
+            .filter(|&c| matches!(role(c), "TD" | "TH"))
+            .collect();
+        if cells.len() != 1 || role(cells[0]) != "TD" {
+            continue;
+        }
+        let td = cells[0];
+        let col_span = i128::from(model.elements[td].listings)
+            .saturating_mul(i128::from(span(td, b"ColSpan")));
+        if col_span != usual || span(td, b"RowSpan") != 1 || readable.is_blank(td) {
+            continue;
+        }
+        if !model.single_page(td) {
+            continue;
+        }
+        let Some((raw_text, all_bold, max_pt)) = cell_text_style(model, pages, td) else {
+            continue;
+        };
+        if !all_bold || max_pt <= 0.0 {
+            continue;
+        }
+        let loc = model.location(td);
+        let Some(pg) = loc.page_number else {
+            continue;
+        };
+        if loc
+            .bounds
+            .is_none_or(|b| b.in_order().height() > 2.2 * max_pt)
+        {
+            continue;
+        }
+        let t = raw_text.trim();
+        let lower = t.to_ascii_lowercase();
+        let is_excluded_label = lower.starts_with("note")
+            || lower.starts_with("source")
+            || lower.starts_with("total")
+            || lower.starts_with("subtotal")
+            || lower.starts_with("sub-total")
+            || lower.starts_with("grand total")
+            || lower.starts_with("summary")
+            || lower.starts_with("continued");
+        if t.is_empty()
+            || t.chars().count() > 60
+            || t.split_whitespace().count() > 8
+            || t.chars().filter(|c| c.is_alphabetic()).count() < 3
+            || t.ends_with(['.', '?', '!', ':', ';'])
+            || t.starts_with(['*', '\u{2020}', '\u{2021}', '(', '['])
+            || t.contains(['%', '$', '\u{20ac}', '\u{a3}'])
+            || is_excluded_label
+        {
+            continue;
+        }
+        let next_tds: Vec<usize> = kids_of(model, rows[i + 1])
+            .into_iter()
+            .filter(|&c| role(c) == "TD")
+            .collect();
+        if next_tds.len() < 3 {
+            continue;
+        }
+        let first_data = next_tds.into_iter().find(|&c| !readable.is_blank(c));
+        let Some(first_td) = first_data else {
+            continue;
+        };
+        if model.first_page(first_td) != Some(pg) {
+            continue;
+        }
+        let Some((_, data_all_bold, _)) = cell_text_style(model, pages, first_td) else {
+            continue;
+        };
+        if data_all_bold {
+            continue;
+        }
+        candidates.push((td, t.to_string()));
+    }
+
+    if candidates.len() < 2 {
+        return;
+    }
+    for (td, text) in candidates {
+        collector.add_element_issue_with(
+            model,
+            td,
+            "header-cells/group-row",
+            "Spanning group header row is tagged as TD instead of TH",
+            "warning",
+            &["quality"],
+            format!(
+                "Bold cell {} spans all {usual} columns above regular data rows",
+                quoted(&text)
+            ),
+        );
     }
 }
 
@@ -1012,6 +1206,7 @@ fn check_table(
             check_missing_row_span(model, readable, &rows, span, collector);
             check_split_line_rows(model, pages, readable, table, &rows, span, collector);
             check_headers_outside_table(model, pages, readable, table, &rows, span, collector);
+            check_group_row_headers(model, pages, readable, &rows, usual, span, collector);
         } else {
             collector.add_element_issue(
                 model,
@@ -1046,14 +1241,14 @@ fn check_table(
             .and_then(|d| get_dict_entry(model.doc, d, b"ID"))
             .and_then(string_key)
     };
-    let header_ids: HashSet<StringKey> = cells_in_rows
+    let header_ids: FastSet<StringKey> = cells_in_rows
         .iter()
         .filter(|&&c| role(c) == "TH")
         .filter_map(|&c| id_of(c))
         .collect();
     // Cells can share one `/Headers` array, so each array is read once, for all of its cells.
     let mut lists: Vec<(&Vec<Object>, Vec<usize>)> = Vec::new();
-    let mut list_of: HashMap<*const Object, usize> = HashMap::new();
+    let mut list_of: FastMap<*const Object, usize> = FastMap::default();
     // Whether `/Headers` and `/ID` alone give every data cell its headers. Then no header cell
     // needs a `/Scope` (ISO 14289-1, 7.5).
     let mut headers_by_id = cells_in_rows.iter().any(|&c| role(c) == "TD");
@@ -1071,7 +1266,7 @@ fn check_table(
         }
     }
     // The first two cells that name each header.
-    let mut referenced: HashMap<StringKey, [Option<usize>; 2]> = HashMap::new();
+    let mut referenced: FastMap<StringKey, [Option<usize>; 2]> = FastMap::default();
     // Data cells that name a header cell that is not there. A header cell can do that too, but
     // then the data cells still have their headers.
     let mut unknown: Vec<(usize, &Object)> = Vec::new();
@@ -1334,8 +1529,8 @@ pub fn check_parent_tree(
         .and_then(|r| get_dict_entry(doc, r, b"ParentTree"))
         .is_some_and(|v| !matches!(v, Object::Null));
     let mut reported_no_tree = false;
-    let mut pages_without: HashSet<(Option<u32>, Option<lopdf::ObjectId>)> = HashSet::new();
-    let mut keys_without = HashSet::new();
+    let mut pages_without: FastSet<(Option<u32>, Option<lopdf::ObjectId>)> = FastSet::default();
+    let mut keys_without = FastSet::default();
     if let Some(defect) = &ctx.parent_tree_defect {
         collector.add_issue(
             &format!("{CHECK}/malformed"),

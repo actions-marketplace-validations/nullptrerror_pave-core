@@ -7,7 +7,7 @@ TrueType box font (`crates/pave-core/tests/fixture_suite/font.rs`).
 No third-party or external documents are included. Golden reports in
 `fixtures/golden/` are generated directly by `pave-core`.
 
-Total fixtures: **688**
+Total fixtures: **692**
 
 | Fixture | Source | Licence | Maker | Description |
 | --- | --- | --- | --- | --- |
@@ -305,6 +305,8 @@ Total fixtures: **688**
 | `pdfs/heading-text-sibling-sublist.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | an unheaded document with a bold ALL-CAPS numbered section list item ending in a period immediately before a sibling list of matching sub-sections |
 | `pdfs/heading-text-side-columns.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | side-by-side column headings tagged before both column bodies and a bold heading with a short parenthetical badge on the same line |
 | `pdfs/heading-text-side-controls.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | valid look-alikes for side-column and badged headings: key-value row, two-column one-line entries, column-bottom bold line above a full-width footer, and plain side note |
+| `pdfs/heading-text-side-sections-controls.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | valid look-alikes for left-gutter side section labels: regular-weight labels, tight lookup rows, two-item column, and out-of-order chapter numbers |
+| `pdfs/heading-text-side-sections.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | an unheaded form with a narrow left-gutter column of bold sequentially numbered Section 1 to Section 3 headings beside multi-line body prose |
 | `pdfs/heading-text-small-capitals.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | small bold capital letters on three pages: a page header, a heading, and the name of a box with small text; and a bold line above a web address |
 | `pdfs/heading-text-split-controls.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | valid look-alikes for split-heading checks: two-column headings, a plain word beside a heading, a mismatched-font prefix, a sentence-ending large paragraph above a heading, and body-sized text above a heading |
 | `pdfs/heading-text-split-more.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | split headings across touching Div-wrapped H1 pieces, inline section numbering prefixes left in preceding paragraphs, and a large heading whose first line sits in a preceding paragraph |
@@ -530,6 +532,8 @@ Total fixtures: **688**
 | `pdfs/struct-standard-remapped-to-unmapped.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | RoleMap remapping standard type /Document to unmapped non-standard target /Book (ISO 14289-1, 7.1) |
 | `pdfs/struct-standard-remapped.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | the RoleMap maps the standard type P to Span |
 | `pdfs/struct-standard-to-itself.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | the RoleMap maps the standard type P to P |
+| `pdfs/struct-table-group-row-td-controls.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | valid tables that must not trigger header-cells/group-row: spanning group rows properly tagged as TH, regular-weight spanning note rows, and a single bold banner with a Total footer row |
+| `pdfs/struct-table-group-row-td.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | a multi-column table with column TH headers and two full-width bold spanning TD group rows above regular data rows |
 | `pdfs/struct-table-headers-data-cell.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | a table whose last data cell names a header cell and, as another header, a data cell; a header cell names one that does not exist |
 | `pdfs/struct-table-headers-ids-partial.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | a table where one data cell names no headers and the corner header cell has no /Scope |
 | `pdfs/struct-table-headers-ids.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | a table whose data cells all name their headers, with an unused corner header cell (ISO 14289-1, 7.5) |

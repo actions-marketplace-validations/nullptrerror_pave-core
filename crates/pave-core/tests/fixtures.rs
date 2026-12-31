@@ -2175,6 +2175,15 @@ fn a_title_is_tagged_as_a_heading() {
             ],
         ),
         ("heading-text-colored-controls", vec![]),
+        (
+            "heading-text-side-sections",
+            vec![
+                "\"Section 1\" is bold",
+                "\"Section 2\" is bold",
+                "\"Section 3\" is bold",
+            ],
+        ),
+        ("heading-text-side-sections-controls", vec![]),
     ] {
         let report = Scanner::scan_bytes(&build(name), name, None).expect("scan");
         let mut issues = report.issues.iter();
@@ -4345,6 +4354,26 @@ fn irregular_rows_are_told_by_the_width_that_most_rows_have() {
     );
     assert_eq!(
         findings_of("header-cells", "struct-table-headers-outside-controls"),
+        []
+    );
+    assert_eq!(
+        contexts("header-cells/group-row", "struct-table-group-row-td"),
+        [
+            (
+                1,
+                "Bold cell \"Standard\" spans all 4 columns above regular data rows".to_string()
+            ),
+            (
+                1,
+                "Bold cell \"Package\" spans all 4 columns above regular data rows".to_string()
+            ),
+        ]
+    );
+    assert_eq!(
+        findings_of(
+            "header-cells/group-row",
+            "struct-table-group-row-td-controls"
+        ),
         []
     );
 }
