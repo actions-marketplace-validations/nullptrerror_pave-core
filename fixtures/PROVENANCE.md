@@ -7,7 +7,7 @@ TrueType box font (`crates/pave-core/tests/fixture_suite/font.rs`).
 No third-party or external documents are included. Golden reports in
 `fixtures/golden/` are generated directly by `pave-core`.
 
-Total fixtures: **644**
+Total fixtures: **646**
 
 | Fixture | Source | Licence | Maker | Description |
 | --- | --- | --- | --- | --- |
@@ -340,6 +340,8 @@ Total fixtures: **644**
 | `pdfs/list-tagging-blanks.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | with empty paragraphs between them: three numbered paragraphs, and three lists that count from 1 to 6 |
 | `pdfs/list-tagging-bullets.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | two paragraphs that start with a bullet instead of a list (Matterhorn 16-003) |
 | `pdfs/list-tagging-continuation.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | two indented continuations outside the bodies of consecutively numbered list items |
+| `pdfs/list-tagging-flattened-sublist-controls.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | valid lists that must not trigger list-tagging/flattened-sublist: single-level shifted labels and single indented continuation note |
+| `pdfs/list-tagging-flattened-sublist.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | flat L elements whose indented sub-list items are tagged as direct sibling LI elements instead of nested L elements |
 | `pdfs/list-tagging-in-paragraph-controls.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | valid paragraphs with inline bullet separators on one line, a single bullet line, a decorative bullet divider, and a bulleted Code block |
 | `pdfs/list-tagging-in-paragraph.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | a single P element holding three aligned bulleted items instead of an L list (Matterhorn 16-003) |
 | `pdfs/list-tagging-interruption-ok.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | a continuation inside its list item and a separate paragraph at the margin between lists |
