@@ -60,7 +60,9 @@
     "reading-order/across-columns": "If the page has columns there, tag the whole first column before the second one. If it is a table, tag it as one, with TR, TH and TD.",
     "reading-order/fields-before-labels": "Tag each label directly before the Form element of its field so screen readers announce the question before the input.",
     "reading-order/fields-upwards": "Order the Form elements in the column from top to bottom so screen readers and the Tab key move down the form.",
+    "reading-order/line-interrupted": "Move the side box tags before or after the line they interrupt so screen readers read the full line without jumping into the margin.",
     "reading-order/list-items": "Order the LI elements in each list column from top to bottom so screen readers read every item in visual order.",
+    "reading-order/paired-columns": "Interleave each left-hand label directly before its matching item to the right so screen readers announce every label with the item it introduces.",
     "reading-order/row-blocks": "Order side-by-side blocks in each horizontal row from left to right (or right to left in right-to-left scripts) so screen readers follow the visual row.",
     "reading-order/sidebar": "Check which paragraph the sidebar explains. Put its tag just before or after that paragraph if the text belongs there.",
     "reading-order/table-cells": "Order the TH and TD elements in each table row from left to right (or right to left in right-to-left scripts) so screen readers follow the visual columns.",
@@ -112,6 +114,7 @@
     "header-cells/not-checked": "Give each TH a `/Scope`.",
     "table-cells/one-line": "If it is only a box around a text, or things beside each other, do not tag it as a table. Tag what is in it, for example as P. If it is a table, tag its header cells as TH.",
     "table-cells": "Tag header cells as TH and the others as TD. If the table only arranges things on the page, do not tag it as a table.",
+    "table-shape/split-rows": "Merge the wrapped continuation lines into the table cells of the row above so each logical entry is one TR instead of multiple rows.",
     "table-shape": "Give each row the same number of columns. Cells over several columns or rows need `/ColSpan` or `/RowSpan`.",
     "table-tagging/paragraphs": "Make the table with the table function of your program, not with tabs or blanks. In the PDF, tag it as Table with TR, TH and TD."
   },

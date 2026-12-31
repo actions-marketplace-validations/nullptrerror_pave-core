@@ -530,8 +530,12 @@ Clauses: ISO 14289-1:2014, 7.12; Matterhorn 22-001
   **Fix:** Order the Form elements in the column from top to bottom so screen readers and the Tab key move down the form.
 - `reading-order/in-paragraph` is a warning for PDF/UA and WCAG: Text of a paragraph is read after text that it is above or in front of; a person has to check the reading order.
   **Fix:** Look at the order of the tags, and put them into the order in which a person would read the page.
+- `reading-order/line-interrupted` is a warning for PDF/UA and WCAG: Text in a side box is read in the middle of a single line; a person has to check the reading order.
+  **Fix:** Move the side box tags before or after the line they interrupt so screen readers read the full line without jumping into the margin.
 - `reading-order/list-items` is a warning for PDF/UA and WCAG: List items in a column are read out of top-to-bottom order; a person has to check the reading order.
   **Fix:** Order the LI elements in each list column from top to bottom so screen readers read every item in visual order.
+- `reading-order/paired-columns` is a warning for PDF/UA and WCAG: Labels on the left are read after the column of items to their right; a person has to check the reading order.
+  **Fix:** Interleave each left-hand label directly before its matching item to the right so screen readers announce every label with the item it introduces.
 - `reading-order/row-blocks` is a warning for PDF/UA and WCAG: Blocks in a horizontal row are read out of left-to-right order; a person has to check the reading order.
   **Fix:** Order side-by-side blocks in each horizontal row from left to right (or right to left in right-to-left scripts) so screen readers follow the visual row.
 - `reading-order/sidebar` is a warning: Text in the margin is read between later paragraphs.
@@ -819,9 +823,11 @@ Clauses: Matterhorn 15-001; WCAG 2.2, 1.3.1 (A); Matterhorn 15-004
 **Table with rows of different lengths.** If a cell is missing, all cells after it move by one. A screen reader then reads the header of the wrong column with them.
 
 - `table-shape/irregular-row` fails or is a warning for PDF/UA and WCAG: Table row spans a different number of columns than the rest of the table.
+  **Fix:** Give each row the same number of columns. Cells over several columns or rows need `/ColSpan` or `/RowSpan`.
 - `table-shape/missing-row-span` is a warning: Table cell visually spans multiple rows but does not declare /RowSpan.
-
-**Fix:** Give each row the same number of columns. Cells over several columns or rows need `/ColSpan` or `/RowSpan`.
+  **Fix:** Give each row the same number of columns. Cells over several columns or rows need `/ColSpan` or `/RowSpan`.
+- `table-shape/split-rows` is a warning: Wrapped lines of table cells appear to be tagged as separate table rows.
+  **Fix:** Merge the wrapped continuation lines into the table cells of the row above so each logical entry is one TR instead of multiple rows.
 
 Clauses: ISO 14289-1:2014, 7.5; WCAG 2.2, 1.3.1 (A); ISO 14289-2:2024, 8.2.5.26
 

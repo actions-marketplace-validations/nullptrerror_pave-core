@@ -147,6 +147,7 @@
     "scanned-page/hidden-text": 2,
     "scanned-page/no-text": 2,
     "table-shape/missing-row-span": 2,
+    "table-shape/split-rows": 2,
     "text-alt/present": 2,
     "unicode-mapping/other-letters": 2,
     "actual-text/blank": 1,
@@ -168,7 +169,9 @@
     "parent-tree/entry-missing": 1,
     "part-language/private": 1,
     "reading-order/fields-upwards": 1,
+    "reading-order/line-interrupted": 1,
     "reading-order/list-items": 1,
+    "reading-order/paired-columns": 1,
     "role-map-meaning/caption": 1,
     "running-header/line-numbers": 1,
     "spaced-text/letters": 1

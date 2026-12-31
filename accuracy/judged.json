@@ -5663,6 +5663,32 @@
         "is": "right"
       }
     ],
+    "reading-order/line-interrupted": [
+      {
+        "file": "Hopding/pdf-lib/assets/pdfs/with_xfa_fields.pdf",
+        "page": 1,
+        "bounds": [
+          33,
+          296,
+          85,
+          423
+        ],
+        "element": "Document/Page[1]/Sect/Sect[9]/Div/P",
+        "is": "right"
+      },
+      {
+        "file": "Hopding/pdf-lib/assets/pdfs/with_xfa_fields.pdf",
+        "page": 2,
+        "bounds": [
+          33,
+          601,
+          84,
+          652
+        ],
+        "element": ".../Sect/Sect[4]/Sect[2]/L/LI[1]/LBody/Div/P",
+        "is": "right"
+      }
+    ],
     "reading-order/list-items": [
       {
         "file": "worldbank/budget-and-expenditure-documents/Tanzania/Budget/Initial/2022/en-1646133327-The Citizens Budget for the Financial year 2021_21 FINAL.pdf",
@@ -5676,6 +5702,56 @@
         "element": "Document/Textbox[1]/L/LI[2]",
         "is": "right",
         "why": "Item \"a) Exempt Value Added Tax on;\" sits visually above nested sub-items i.-iv. but is tagged after them."
+      }
+    ],
+    "reading-order/paired-columns": [
+      {
+        "file": "WorldHealthOrganization/who-iris/uploads/9789240101197-eng/9789240101197-eng.pdf",
+        "page": 14,
+        "bounds": [
+          175,
+          193,
+          179,
+          267
+        ],
+        "element": "Document/Article/Story[77]/Document_ID",
+        "is": "right"
+      },
+      {
+        "file": "WorldHealthOrganization/who-iris/uploads/9789240101197-eng/9789240101197-eng.pdf",
+        "page": 19,
+        "bounds": [
+          30,
+          426,
+          56,
+          551
+        ],
+        "element": "Document/Article/Story[178]/Document_ID",
+        "is": "right"
+      },
+      {
+        "file": "WorldHealthOrganization/who-iris/uploads/9789240101197-eng/9789240101197-eng.pdf",
+        "page": 27,
+        "bounds": [
+          161,
+          458,
+          188,
+          545
+        ],
+        "element": "Document/Article/Story[262]/Document_ID",
+        "is": "right"
+      },
+      {
+        "file": "WorldHealthOrganization/who-iris/uploads/9789240101197-eng/9789240101197-eng.pdf",
+        "page": 44,
+        "bounds": [
+          272,
+          444,
+          298,
+          572
+        ],
+        "element": "Document/Article/Story[564]/Document_ID",
+        "is": "right"
       }
     ],
     "reading-order/row-blocks": [
@@ -7353,6 +7429,56 @@
           229
         ],
         "element": "Part/Table[20]/TR[1]/TD[1]",
+        "is": "right"
+      }
+    ],
+    "table-shape/split-rows": [
+      {
+        "file": "GSA/CFO.gov/assets/files/M_23-06-Appendix-D_final.pdf",
+        "page": 21,
+        "bounds": [
+          55,
+          178,
+          743,
+          534
+        ],
+        "element": "Part[7]/Sect[8]/Table[3]",
+        "is": "right"
+      },
+      {
+        "file": "UglyToad/PdfPig/src/UglyToad.PdfPig.Tests/Integration/Documents/iron-ore-q2-q3-2013.pdf",
+        "page": 4,
+        "bounds": [
+          36,
+          459,
+          546,
+          796
+        ],
+        "element": "Document/Article/Sect[1]/Article/Sect/Table",
+        "is": "right"
+      },
+      {
+        "file": "UglyToad/PdfPig/src/UglyToad.PdfPig.Tests/Integration/Documents/iron-ore-q2-q3-2013.pdf",
+        "page": 6,
+        "bounds": [
+          38,
+          63,
+          559,
+          807
+        ],
+        "element": ".../Story[3]/Table_Text/Sect[2]/Article/Story/Table_Text/Sect/Table",
+        "is": "right"
+      },
+      {
+        "file": "UglyToad/PdfPig/src/UglyToad.PdfPig.Tests/Integration/Documents/iron-ore-q2-q3-2013.pdf",
+        "page": 7,
+        "bounds": [
+          38,
+          154,
+          559,
+          807
+        ],
+        "element": ".../Story[4]/NormalParagraphStyle/Sect/Article/Story/NormalParagraphStyle/Sect/Table",
         "is": "right"
       }
     ],

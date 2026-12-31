@@ -2887,6 +2887,79 @@ fixtures! { structure;
         d.text(wc11, 0, 160.0, 376.0, 12.0, "Second item");
         d.finish()
     };
+    "struct-table-split-rows" => "a table where wrapped lines of a multi-line description cell are tagged as separate TR rows above empty leading columns", || {
+        let mut d = basic();
+        let t = d.elem(None, "Table");
+        let htr = d.elem(Some(t), "TR");
+        for (x, label) in [(72.0, "Project"), (172.0, "Region"), (260.0, "Progress and updates")] {
+            let th = d.elem(Some(htr), "TH");
+            d.set(th, "A", dictionary! { "O" => "Table", "Scope" => "Column" });
+            d.text(th, 0, x, 660.0, 10.0, label);
+        }
+        let rows: &[(&str, &str, &str, f32)] = &[
+            ("North Basin", "North", "Building foundations concluded and civil", 640.0),
+            ("", "", "works are ongoing with steel structure", 627.0),
+            ("", "", "and equipment being received on site.", 614.0),
+            ("South Ridge", "South", "Commissioning of the turbine hall is in", 594.0),
+            ("", "", "progress ahead of the winter milestone.", 581.0),
+        ];
+        for &(c0, c1, c2, y) in rows {
+            let tr = d.elem(Some(t), "TR");
+            for (x, txt) in [(72.0, c0), (172.0, c1), (260.0, c2)] {
+                let td = d.elem(Some(tr), "TD");
+                if !txt.is_empty() {
+                    d.text(td, 0, x, y, 10.0, txt);
+                }
+            }
+        }
+        d.finish()
+    };
+    "struct-table-split-rows-controls" => "valid tables that must not trigger table-shape/split-rows: indented lowercase budget sub-items with numeric columns, properly wrapped single-cell rows, and separate sentences", || {
+        let mut d = basic();
+        // 1. Indented lowercase sub-items in column 0 with their own numbers in columns 1-2.
+        let t1 = d.elem(None, "Table");
+        let h1 = d.elem(Some(t1), "TR");
+        for (x, label) in [(72.0, "Transfer Details"), (320.0, "Within"), (400.0, "Out")] {
+            let th = d.elem(Some(h1), "TH");
+            d.set(th, "A", dictionary! { "O" => "Table", "Scope" => "Column" });
+            d.text(th, 0, x, 660.0, 10.0, label);
+        }
+        for &(x0, c0, c1, c2, y) in &[
+            (72.0, "Department of Finance", "0.9", "-56.2", 642.0),
+            (96.0, "for outstanding agency payments", "", "-2.2", 629.0),
+            (96.0, "for payment of recurring payroll services", "", "-1.8", 616.0),
+            (96.0, "to settle regional construction contract", "", "-0.8", 603.0),
+        ] {
+            let tr = d.elem(Some(t1), "TR");
+            let td0 = d.elem(Some(tr), "TD");
+            d.text(td0, 0, x0, y, 10.0, c0);
+            let td1 = d.elem(Some(tr), "TD");
+            if !c1.is_empty() {
+                d.text(td1, 0, 320.0, y, 10.0, c1);
+            }
+            let td2 = d.elem(Some(tr), "TD");
+            if !c2.is_empty() {
+                d.text(td2, 0, 400.0, y, 10.0, c2);
+            }
+        }
+        // 2. Normal multi-line cell properly kept inside one TD per row.
+        let t2 = d.elem(None, "Table");
+        let h2 = d.elem(Some(t2), "TR");
+        for (x, label) in [(72.0, "Project"), (172.0, "Region"), (260.0, "Progress")] {
+            let th = d.elem(Some(h2), "TH");
+            d.set(th, "A", dictionary! { "O" => "Table", "Scope" => "Column" });
+            d.text(th, 0, x, 560.0, 10.0, label);
+        }
+        let r2 = d.elem(Some(t2), "TR");
+        let a0 = d.elem(Some(r2), "TD");
+        d.text(a0, 0, 72.0, 540.0, 10.0, "North Basin");
+        let a1 = d.elem(Some(r2), "TD");
+        d.text(a1, 0, 172.0, 540.0, 10.0, "North");
+        let a2 = d.elem(Some(r2), "TD");
+        d.text(a2, 0, 260.0, 540.0, 10.0, "Building foundations concluded and civil");
+        d.text(a2, 0, 260.0, 527.0, 10.0, "works are ongoing with steel structure.");
+        d.finish()
+    };
     "struct-table-th-no-scope" => "a table with header cells in the first row and column, no Scope or Headers", || {
         let mut d = basic(); let t = d.elem(None, "Table");
         for (r, y) in [(0, 620.0), (1, 600.0), (2, 580.0)] { let tr = d.elem(Some(t), "TR"); for c in 0..3 {
@@ -6484,6 +6557,10 @@ fixtures! { place;
     "reading-order-list-controls" => "valid look-alike lists: ordered nested list, two-column list, horizontal inline list, full-width opener with column siblings, and multi-page list", reading_order::list_controls;
     "reading-order-row-blocks" => "two pages with side-by-side non-table blocks tagged out of left-to-right order: four fee cards, a three-part banner, and three step blocks on a /Rotate 90 page", reading_order::row_blocks;
     "reading-order-row-blocks-controls" => "valid look-alike horizontal block layouts: LTR row, pure monotonic RTL row, two-column wrapped rows, right infobox beside NonStruct runs in one P, and tall sidebar between stacked column paragraphs", reading_order::row_blocks_controls;
+    "reading-order-paired-columns" => "two pages where stacked right-hand descriptions are tagged before their matching left-hand row labels: split Step 1-4 badges and numbered 1-3 checklist labels", reading_order::paired_columns;
+    "reading-order-paired-columns-controls" => "valid look-alike paired column layouts: interleaved step labels, standard two-column LTR reading order, wide-gutter multi-line margin notes, and a two-row pair", reading_order::paired_columns_controls;
+    "reading-order-line-interrupted" => "two pages where a stacked narrow margin sidebar interrupts a single horizontal line between its left and right halves", reading_order::line_interrupted;
+    "reading-order-line-interrupted-controls" => "valid look-alike layouts: sidebar tagged cleanly before a line, two-column flow ending at the same baseline, and scattered diagram boxes jumping upwards between same-y edge labels", reading_order::line_interrupted_controls;
     "reading-order-across" => "two columns that are tagged across: each row of the page as a paragraph, and all rows as one paragraph", reading_order::across_columns;
     "reading-order-across-three" => "three side-by-side contact columns tagged line by line across paragraphs instead of column by column", || {
         let mut d = basic();
