@@ -6088,6 +6088,21 @@
         "why": "Second fee card \"Per purchase $0\" is tagged after the third fee card \"ATM withdrawal\" to its right."
       }
     ],
+    "reading-order/sidebar": [
+      {
+        "file": "pdf-association/safedocs/CompactedSyntax/CompactedPDFSyntaxMatrix.pdf",
+        "page": 1,
+        "bounds": [
+          514,
+          88,
+          801,
+          144
+        ],
+        "element": "Document/Textbox/P",
+        "is": "right",
+        "why": "Floating DARPA funding callout box on the bottom right is read in the middle of the bottom-left legend between \"n/a\" and \"bold\"."
+      }
+    ],
     "reading-order/table-cells": [
       {
         "file": "jsvine/pdfplumber/examples/pdfs/ca-warn-report.pdf",
@@ -7717,6 +7732,104 @@
           807
         ],
         "element": ".../Story[4]/NormalParagraphStyle/Sect/Article/Story/NormalParagraphStyle/Sect/Table",
+        "is": "right"
+      }
+    ],
+    "table-tagging/in-figure": [
+      {
+        "file": "pdfcpu/pdfcpu/pkg/testdata/RA_CI.pdf",
+        "page": 5,
+        "bounds": [
+          42,
+          439,
+          570,
+          589
+        ],
+        "element": "Document/Article/Figure[3]",
+        "is": "right"
+      },
+      {
+        "file": "UglyToad/PdfPig/src/UglyToad.PdfPig.Tests/Integration/Documents/ClipPathLetterFilter-Test1.pdf",
+        "page": 10,
+        "bounds": [
+          90,
+          121,
+          538,
+          644
+        ],
+        "element": "Document/Part[2]/Part/Figure[6]",
+        "is": "right"
+      },
+      {
+        "file": "worldbank/budget-and-expenditure-documents/Papua Nueva Guinea/Execution/2018 Final Budget Outcome (1).pdf",
+        "page": 42,
+        "bounds": [
+          72,
+          234,
+          533,
+          689
+        ],
+        "element": "Part/Figure[3]",
+        "is": "right"
+      },
+      {
+        "file": "worldbank/budget-and-expenditure-documents/Papua Nueva Guinea/Execution/2018 Final Budget Outcome (1).pdf",
+        "page": 43,
+        "bounds": [
+          100,
+          150,
+          539,
+          702
+        ],
+        "element": "Part/Figure[4]",
+        "is": "right"
+      },
+      {
+        "file": "worldbank/budget-and-expenditure-documents/Papua Nueva Guinea/Execution/2018 Final Budget Outcome (1).pdf",
+        "page": 44,
+        "bounds": [
+          91,
+          279,
+          539,
+          702
+        ],
+        "element": "Part/Figure[5]",
+        "is": "right"
+      },
+      {
+        "file": "worldbank/budget-and-expenditure-documents/Kiribati/Budget/Initial/2022/AS APPROVED DB2022_30.11.21.pdf",
+        "page": 35,
+        "bounds": [
+          73,
+          70,
+          801,
+          522
+        ],
+        "element": "Document/Figure[29]",
+        "is": "right"
+      },
+      {
+        "file": "worldbank/budget-and-expenditure-documents/Kiribati/Budget/Initial/2022/AS APPROVED DB2022_30.11.21.pdf",
+        "page": 49,
+        "bounds": [
+          73,
+          145,
+          810,
+          509
+        ],
+        "element": "Document/Figure[43]",
+        "is": "right"
+      },
+      {
+        "file": "worldbank/budget-and-expenditure-documents/Kiribati/Budget/Initial/2022/AS APPROVED DB2022_30.11.21.pdf",
+        "page": 59,
+        "bounds": [
+          73,
+          126,
+          525,
+          769
+        ],
+        "element": "Document/Figure[51]",
         "is": "right"
       }
     ],

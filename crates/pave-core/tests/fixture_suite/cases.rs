@@ -2434,6 +2434,8 @@ fixtures! { structure;
     "table-tagging-paragraphs" => "three tables without their tags: one with a paragraph for each row, one with a paragraph for each cell beside a text, and one in a single paragraph", tables::paragraphs;
     "table-tagging-beside" => "two tables without their tags, one with a chart beside it and one with a paragraph", tables::beside;
     "table-tagging-others" => "numbers beside each other that are no table without tags: the lines of a form, two rows, one column of numbers, a matrix, numbers with commas, and a table with its tags", tables::others;
+    "table-tagging-in-figure" => "two data tables wrapped inside Figure elements: a ruled text matrix on page 1 and a horizontally-ruled numeric budget table on page 2", tables::in_figure;
+    "table-tagging-in-figure-controls" => "valid look-alikes wrapped inside Figure elements: a disconnected three-panel diagram with empty gutters, a bar chart with a small bottom data table, a calendar grid, and a diagram with diagonal arrows", tables::in_figure_controls;
     "toc-tagging-paragraphs" => "three tables of contents without their tags: numbered paragraphs with dots on two pages, paragraphs with a gap before the number, and one paragraph with all lines", contents::paragraphs;
     "toc-tagging-others" => "lines that end with a number but are no table of contents: names that count, prices, three lines with dots, years, a table, the lines of a form, an index, and footers; and a table of contents with its tags", contents::others;
     "heading-start-after-empty" => "a document starting with an empty whitespace H3 immediately followed by a visible H3 title", || {
@@ -6998,6 +7000,8 @@ fixtures! { place;
     "threads-other-order" => "two threads of articles, of which one goes back to a column that the tags have before", media::threads_in_another_order;
     "threads-in-order" => "three threads of articles that leave columns out, but follow the tags", media::threads_in_order;
     "reading-order-sidebar" => "margin text read between later paragraphs on pages 1 and 2, and six plausible orders or layouts including a break for a figure", reading_order::sidebars;
+    "reading-order-sidebar-box" => "a floating right-hand Sect callout box anchored mid-sequence between uniformly spaced single-line legend paragraphs", reading_order::sidebar_box;
+    "reading-order-sidebar-box-controls" => "valid look-alikes for floating side boxes: box read after the legend, note aligned with line two, and box at a large section break", reading_order::sidebar_box_controls;
     "reading-order-upwards" => "three pages whose tags lead from the bottom to the top: a heading with paragraphs, a list, and lines on a page with /Rotate 90", reading_order::upwards;
     "reading-order-upwards-prose" => "a Part container holding five aligned multi-word prose lines tagged from bottom to top", || {
         let mut d = basic();
