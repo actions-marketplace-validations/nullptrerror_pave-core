@@ -7,7 +7,7 @@ TrueType box font (`crates/pave-core/tests/fixture_suite/font.rs`).
 No third-party or external documents are included. Golden reports in
 `fixtures/golden/` are generated directly by `pave-core`.
 
-Total fixtures: **652**
+Total fixtures: **656**
 
 | Fixture | Source | Licence | Maker | Description |
 | --- | --- | --- | --- | --- |
@@ -277,6 +277,8 @@ Total fixtures: **652**
 | `pdfs/heading-text-blank-heading.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | a heading element with a blank as its text, and a bold paragraph that is a heading |
 | `pdfs/heading-text-bold-in-paragraph.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | headings in bold letters of the size of the text, of which one is a paragraph; and bold paragraphs that are no headings: a label, a name, a date and a line without a text |
 | `pdfs/heading-text-bold-unlike-others.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | two large headings, and two bold paragraphs that start a part as well: one above a paragraph, and one with a number; and bold paragraphs that are no headings: a label, a sign, a reference, a line of a title page and the terms of a glossary |
+| `pdfs/heading-text-chapter-banner-controls.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | valid interior-page display text look-alikes: page with tagged heading, currency statistic and pull quote, repeated three-page banner, bottom-half callout, and side-by-side display cards |
+| `pdfs/heading-text-chapter-banner.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | a headed document with a large bold untagged chapter banner on an interior page separated from normal body prose by bold callouts |
 | `pdfs/heading-text-headers-beside.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | no heading, and the headers of a table without tags beside each other at the top of the page |
 | `pdfs/heading-text-in-paragraph.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | three titles in the same font and size, of which one is a paragraph and two are level-2 headings, and a title in the size of the level-1 heading that is a paragraph |
 | `pdfs/heading-text-in-text.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | headings that are in one element with their text: one in a paragraph, and four in a section without other tags |
@@ -352,6 +354,8 @@ Total fixtures: **652**
 | `pdfs/list-tagging-other-bullets.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | lists with other bullets than the one before, and one after a paragraph |
 | `pdfs/list-tagging-split-bullets.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | two lists with the same bullet, with an empty paragraph between them |
 | `pdfs/list-tagging-split.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | a list with the labels 1. and 2. and right after it a list with the labels 3. and 4. |
+| `pdfs/list-tagging-table-split-controls.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | valid tables that must not trigger list-tagging/table-split: plain numbered P cells, multi-item lists inside cells, and two rows below threshold |
+| `pdfs/list-tagging-table-split.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | a table whose four consecutive row-header cells each wrap a sequentially numbered single-item L list (1. through 4.) |
 | `pdfs/media-films-and-sounds.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | films and sounds that wait for the reader: Screen annotations with clips, one of which names no type, a Movie, a Sound, and RichMedia; the same clip twice; a model in three dimensions |
 | `pdfs/media-starts-by-itself.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | films and sounds that start when the document or a page opens or an annotation can be seen, and one that stops then |
 | `pdfs/meta-lang-unknown-primary-2letter.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | Catalog /Lang set to an unassigned two-letter subtag (JP) reports unknown primary language subtag (ISO 14289-1, 7.2 / BCP 47) |
