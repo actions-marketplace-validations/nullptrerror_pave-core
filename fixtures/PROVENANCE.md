@@ -7,7 +7,7 @@ TrueType box font (`crates/pave-core/tests/fixture_suite/font.rs`).
 No third-party or external documents are included. Golden reports in
 `fixtures/golden/` are generated directly by `pave-core`.
 
-Total fixtures: **683**
+Total fixtures: **688**
 
 | Fixture | Source | Licence | Maker | Description |
 | --- | --- | --- | --- | --- |
@@ -281,6 +281,9 @@ Total fixtures: **683**
 | `pdfs/heading-text-bold-unlike-others.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | two large headings, and two bold paragraphs that start a part as well: one above a paragraph, and one with a number; and bold paragraphs that are no headings: a label, a sign, a reference, a line of a title page and the terms of a glossary |
 | `pdfs/heading-text-chapter-banner-controls.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | valid interior-page display text look-alikes: page with tagged heading, currency statistic and pull quote, repeated three-page banner, bottom-half callout, and side-by-side display cards |
 | `pdfs/heading-text-chapter-banner.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | a headed document with a large bold untagged chapter banner on an interior page separated from normal body prose by bold callouts |
+| `pdfs/heading-text-colored-controls.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | valid look-alikes for coloured headings: gray text, Link element, URL, uniform-colour callout, smaller caption, and colon-terminated label |
+| `pdfs/heading-text-colored-in-text.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | an unheaded document whose page sits in a single unmapped Article holding coloured standalone headings between black paragraphs |
+| `pdfs/heading-text-colored.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | a headed document with regular-weight body-sized section headings distinguished by chromatic colour directly above black prose |
 | `pdfs/heading-text-headers-beside.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | no heading, and the headers of a table without tags beside each other at the top of the page |
 | `pdfs/heading-text-in-paragraph.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | three titles in the same font and size, of which one is a paragraph and two are level-2 headings, and a title in the size of the level-1 heading that is a paragraph |
 | `pdfs/heading-text-in-text.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | headings that are in one element with their text: one in a paragraph, and four in a section without other tags |
@@ -385,6 +388,8 @@ Total fixtures: **683**
 | `pdfs/notice-form-copies.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | four copies of a form, whose first line is no running header |
 | `pdfs/notice-line-numbers-controls.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | five pages of valid look-alikes for margin line numbers: artifacted transcript numbers, separate numbered form lines, hanging-indent capitalized items, table row indices, and Code line numbers |
 | `pdfs/notice-line-numbers.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | a page whose left-margin line numbers are tagged inside body paragraphs and list items instead of marked as artifacts |
+| `pdfs/notice-page-number-above-footer-controls.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | two-page valid look-alikes for bare bottom page numbers above another line: a centered digit above a sentence and a left-aligned digit above a left-aligned footer |
+| `pdfs/notice-page-number-above-footer.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | a one-page prose document with a centered tagged bare page number directly above a short centered footer line |
 | `pdfs/notice-page-number-bare.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | a one-page prose document with an isolated tagged bare page number in the outermost bottom margin |
 | `pdfs/notice-page-number-controls.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | two-page valid look-alikes for single-page pagination: mismatched totals, top bare digits, slash dates, same-baseline footnote numbers, and a digit inside a Code element |
 | `pdfs/notice-page-number-single.pdf` | Generated (`crates/pave-core/examples/fixture_gen.rs`) | MPL-2.0 | Matias Miranda Noriega (NullPtrError) | a one-page document whose bottom margin tags an explicit Page 1 of 1 footer label |
