@@ -150,7 +150,7 @@ For each of these findings, up to 10 places in the real documents are judged, an
 
 <!-- BEGIN judged -->
 
-**694 of 713 judged places are right (97.3 %).** Unclear: 24. Not judged yet: 0. No longer reported: 51 wrong and 0 right ones. Checked by a person: 0.
+**696 of 715 judged places are right (97.3 %).** Unclear: 24. Not judged yet: 0. No longer reported: 51 wrong and 0 right ones. Checked by a person: 0.
 
 <details>
 <summary>By finding</summary>
@@ -186,6 +186,7 @@ For each of these findings, up to 10 places in the real documents are judged, an
 | `link-name/missing` | 15 | 102 | 16 | 0 | 0 | 0 | 0 | 0 |
 | `list-label/in-body` | 91 | 945 | 20 | 0 | 0 | 0 | 0 | 0 |
 | `list-numbering/other-bullet` | 1 | 3 | 3 | 0 | 0 | 0 | 0 | 0 |
+| `list-tagging/continuation` | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 |
 | `list-tagging/flattened-sublist` | 3 | 4 | 4 | 0 | 0 | 0 | 0 | 0 |
 | `list-tagging/in-paragraph` | 5 | 8 | 6 | 0 | 0 | 0 | 0 | 0 |
 | `list-tagging/nested-list` | 19 | 55 | 10 | 0 | 0 | 0 | 0 | 0 |
@@ -202,6 +203,7 @@ For each of these findings, up to 10 places in the real documents are judged, an
 | `reading-order/across-columns` | 4 | 5 | 5 | 0 | 0 | 1 | 0 | 0 |
 | `reading-order/fields-before-labels` | 4 | 5 | 5 | 0 | 0 | 0 | 0 | 0 |
 | `reading-order/fields-upwards` | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 |
+| `reading-order/figure-section` | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 |
 | `reading-order/line-interrupted` | 1 | 2 | 2 | 0 | 0 | 0 | 0 | 0 |
 | `reading-order/list-items` | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 |
 | `reading-order/paired-columns` | 1 | 4 | 4 | 0 | 0 | 0 | 0 | 0 |
@@ -301,7 +303,7 @@ The figures above say how often a finding is right. These say how much of what i
 | --- | --- | --- | --- | --- | --- | --- |
 | 2026-12-26 11:16 UTC | 30 | 144 | 88 (61.1 %) | 126 (87.5 %) | 5 | 13 |
 | 2026-12-26 08:33 UTC | 28 | 114 | 65 (57.0 %) | 82 (71.9 %) | 13 | 19 |
-| 2026-12-26 07:01 UTC | 30 | 115 | 69 (60.0 %) | 91 (79.1 %) | 5 | 19 |
+| 2026-12-26 07:01 UTC | 30 | 115 | 69 (60.0 %) | 93 (80.9 %) | 5 | 17 |
 | 2026-12-26 05:55 UTC | 30 | 135 | 68 (50.4 %) | 109 (80.7 %) | 9 | 17 |
 
 On all these pages:
@@ -311,16 +313,16 @@ On all these pages:
 | A heading has no heading tag. | 123 | 82 | 32 | 9 |
 | A picture with a meaning has no text. | 25 | 16 | 0 | 9 |
 | Readers get other characters than the page shows, or none. | 19 | 13 | 0 | 6 |
-| The text is read in another order than a person would. | 20 | 15 | 0 | 5 |
 | The tags do not say where the paragraphs are. | 16 | 11 | 0 | 5 |
+| The text is read in another order than a person would. | 20 | 16 | 0 | 4 |
 | A list has no list tags. | 7 | 3 | 0 | 4 |
 | Header cells are tagged as data, or do not say what they belong to. | 31 | 28 | 0 | 3 |
 | A heading tag has the wrong level, or its text is no heading or only a part of one. | 12 | 9 | 0 | 3 |
-| A list has several list tags, or a list in it is not in its item. | 7 | 4 | 0 | 3 |
 | A table has no table tags. | 5 | 2 | 0 | 3 |
 | Nothing, or only the colour, shows that a text is a link. | 5 | 2 | 0 | 3 |
 | Only the look of a text says something that matters. | 3 | 0 | 0 | 3 |
 | The header or footer of the page, or something else that nobody needs, is read as text. | 11 | 9 | 0 | 2 |
+| A list has several list tags, or a list in it is not in its item. | 7 | 5 | 0 | 2 |
 | A tag has another meaning than its content, or none. | 6 | 4 | 0 | 2 |
 | The tags do not say where a note starts and ends. | 3 | 1 | 0 | 2 |
 | Empty elements stand for the space between the lines. | 48 | 47 | 0 | 1 |
@@ -361,7 +363,7 @@ Does the report about the document name such a mistake, at any place in it? That
 | The newest pages: a failure of PDF/UA | 32 of 144 | 31 of 144 |
 | The newest pages: any finding | 134 of 144 | 31 of 144 |
 | All pages: a failure of PDF/UA | 122 of 508 | 131 of 508 |
-| All pages: any finding | 457 of 508 | 131 of 508 |
+| All pages: any finding | 458 of 508 | 131 of 508 |
 
 Only veraPDF names 2 of them: The date from which the rates apply is an artifact. ([pr-138-example.pdf](https://github.com/jsvine/pdfplumber/blob/af4c1b149d736e876197c345a6b0378d17b3d189/tests/pdfs/pr-138-example.pdf), p. 2) The check boxes are only drawn, so nobody hears which one has a cross. ([150109DSP-Milw-505-90D.pdf](https://github.com/jsvine/pdfplumber/blob/af4c1b149d736e876197c345a6b0378d17b3d189/tests/pdfs/150109DSP-Milw-505-90D.pdf), p. 1)
 
@@ -392,7 +394,7 @@ veraPDF cannot read [Motion_to_Dismiss_CRA_JV.pdf](https://github.com/SuffolkLIT
 | Empty elements stand for the space between the lines. | 48 | 0 | 48 | 0 |
 | The number or sign of an item is part of its text. | 28 | 0 | 28 | 0 |
 | There is too little contrast to read the text well. | 22 | 0 | 22 | 0 |
-| The text is read in another order than a person would. | 20 | 0 | 15 | 0 |
+| The text is read in another order than a person would. | 20 | 0 | 16 | 0 |
 | The tags do not say where the paragraphs are. | 16 | 0 | 13 | 0 |
 | The header or footer of the page, or something else that nobody needs, is read as text. | 11 | 0 | 9 | 0 |
 | The text is in another language than the tags say. | 11 | 0 | 11 | 0 |
@@ -461,15 +463,14 @@ This is the list for the next rules.
 | Readers get other characters than the page shows, or none. | 2 | [PDFBOX-4417-001031.pdf](https://github.com/apache/pdfbox/blob/7cfbd1b7d79eb622f1e97e4f695068f32018c5ca/pdfbox/src/test/resources/input/merge/PDFBOX-4417-001031.pdf), p. 3 | The alternative text of a paragraph has “FDA™s” instead of “FDA’s” and “CeDER” instead of “CDER”. (90 361 521 472)<br>The alternative text of an item starts with “Ł” instead of a dot. (108 99 502 155) |
 | Readers get other characters than the page shows, or none. | 1 | [ocr-example-tagged.pdf](https://github.com/w3c/wcag/blob/d319a6c62f7fd585e4bbbf549f07a15bdeadcd71/working-examples/pdf-ocr/ocr-example-tagged.pdf), p. 1 | The text behind the picture has “¼” instead of “⅛” and “tum” instead of “turn”. (136 793 1916 1001) |
 | Readers get other characters than the page shows, or none. | 1 | [Affidavit_Disclosing_Care_or_Custody_Proceeding.pdf](https://github.com/SuffolkLITLab/massaccess/blob/54cdb25ae2be264f63b069742bd11965c10d4abc/html_output/2021-07-22_17.10/pdfs/Affidavit_Disclosing_Care_or_Custody_Proceeding.pdf), p. 2 | “ADDRESSES TO BE KEPT CONFIDENTIAL” is read letter by letter. (29 470 38 772) |
-| The text is read in another order than a person would. | 1 | [RA_CI.pdf](https://github.com/pdfcpu/pdfcpu/blob/a21a372de6864eccd9e554df63c7950dfd1a4b47/pkg/testdata/RA_CI.pdf), p. 5 | The table and the picture are read after all of the text. (42 117 570 590) |
-| The text is read in another order than a person would. | 2 | [Layer pdf - 322_High_Holborn_building_Brochure.pdf](https://github.com/UglyToad/PdfPig/blob/292ccd9c9897ea8fc98c06e2d068505ed7a4b35a/src/UglyToad.PdfPig.Tests/Integration/Documents/Layer%20pdf%20-%20322_High_Holborn_building_Brochure.pdf), p. 3 | The lines of the notes are read from the bottom to the top. (1450 1037 1628 1144)<br>All names in the box are read before all values. (1450 40 1645 420) |
-| The text is read in another order than a person would. | 1 | [chrome-text-selection-markedContent.pdf](https://github.com/mozilla/pdf.js/blob/901028623eabe97a7bd611627200d4a3659de4aa/test/pdfs/chrome-text-selection-markedContent.pdf), p. 1 | The labels and values of the recommendation are mixed up. (671 381 759 499) |
-| The text is read in another order than a person would. | 1 | [CompactedPDFSyntaxMatrix.pdf](https://github.com/pdf-association/safedocs/blob/68f730ab8c39204844112c499c5707b79878533b/CompactedSyntax/CompactedPDFSyntaxMatrix.pdf), p. 1 | The box is read in the middle of the legend. (506 78 811 155) |
 | The tags do not say where the paragraphs are. | 1 | [issue9972-2.pdf](https://github.com/mozilla/pdf.js/blob/901028623eabe97a7bd611627200d4a3659de4aa/test/pdfs/issue9972-2.pdf), p. 1 | Eight questions are one paragraph. (11 212 560 322) |
 | The tags do not say where the paragraphs are. | 1 | [submit-button-js.pdf](https://github.com/w3c/wcag/blob/d319a6c62f7fd585e4bbbf549f07a15bdeadcd71/working-examples/pdf-submit-button/submit-button-js.pdf), p. 1 | The hint for the ZIP code and the text of the check box are one paragraph. (144 480 303 506) |
 | The tags do not say where the paragraphs are. | 1 | [testPDFPackage.pdf](https://github.com/apache/pdfbox/blob/7cfbd1b7d79eb622f1e97e4f695068f32018c5ca/tools/src/test/resources/org/apache/pdfbox/testPDFPackage.pdf), p. 1 | One sentence is two paragraphs. (151 42 434 81) |
 | The tags do not say where the paragraphs are. | 1 | [scotus-transcript-p1.pdf](https://github.com/jsvine/pdfplumber/blob/af4c1b149d736e876197c345a6b0378d17b3d189/tests/pdfs/scotus-transcript-p1.pdf), p. 1 | The paragraphs start and end in the middle of a sentence. (126 249 536 727) |
 | The tags do not say where the paragraphs are. | 1 | [Affidavit_Disclosing_Care_or_Custody_Proceeding.pdf](https://github.com/SuffolkLITLab/massaccess/blob/54cdb25ae2be264f63b069742bd11965c10d4abc/html_output/2021-07-22_17.10/pdfs/Affidavit_Disclosing_Care_or_Custody_Proceeding.pdf), p. 2 | The heading, the sentence after it and “1.” are one paragraph. (104 320 523 416) |
+| The text is read in another order than a person would. | 2 | [Layer pdf - 322_High_Holborn_building_Brochure.pdf](https://github.com/UglyToad/PdfPig/blob/292ccd9c9897ea8fc98c06e2d068505ed7a4b35a/src/UglyToad.PdfPig.Tests/Integration/Documents/Layer%20pdf%20-%20322_High_Holborn_building_Brochure.pdf), p. 3 | The lines of the notes are read from the bottom to the top. (1450 1037 1628 1144)<br>All names in the box are read before all values. (1450 40 1645 420) |
+| The text is read in another order than a person would. | 1 | [chrome-text-selection-markedContent.pdf](https://github.com/mozilla/pdf.js/blob/901028623eabe97a7bd611627200d4a3659de4aa/test/pdfs/chrome-text-selection-markedContent.pdf), p. 1 | The labels and values of the recommendation are mixed up. (671 381 759 499) |
+| The text is read in another order than a person would. | 1 | [CompactedPDFSyntaxMatrix.pdf](https://github.com/pdf-association/safedocs/blob/68f730ab8c39204844112c499c5707b79878533b/CompactedSyntax/CompactedPDFSyntaxMatrix.pdf), p. 1 | The box is read in the middle of the legend. (506 78 811 155) |
 | A list has no list tags. | 1 | [225189.pdf](https://github.com/openpreserve/format-corpus/blob/be8d9e968cf857859ef2da032baaaa37252bd977/govdocs1-error-pdfs/error_set_1/225189.pdf), p. 1 | Four lists of names. (54 95 336 674) |
 | A list has no list tags. | 1 | [225188.pdf](https://github.com/openpreserve/format-corpus/blob/be8d9e968cf857859ef2da032baaaa37252bd977/govdocs1-error-pdfs/error_set_1/225188.pdf), p. 1 | Lists of names. (72 82 514 683) |
 | A list has no list tags. | 1 | [9789240101197-eng.pdf](https://github.com/WorldHealthOrganization/who-iris/blob/bc7e22c3f6ee56bcf59b4f9a24edfa34df8ab707/uploads/9789240101197-eng/9789240101197-eng.pdf), p. 44 | The four steps. (263 435 422 577) |
@@ -478,9 +479,6 @@ This is the list for the next rules.
 | Header cells are tagged as data, or do not say what they belong to. | 1 | [apl-10001-tyco.pdf](https://github.com/GSA/idmanagement.gov/blob/b52f7abb3180c3b1beee0c088aaca10cf5989e30/docs/apl-10001-tyco.pdf), p. 2 | The words before the values are data. (90 142 241 467) |
 | A heading tag has the wrong level, or its text is no heading or only a part of one. | 2 | [submit-button-js.pdf](https://github.com/w3c/wcag/blob/d319a6c62f7fd585e4bbbf549f07a15bdeadcd71/working-examples/pdf-submit-button/submit-button-js.pdf), p. 1 | “* = required” is no heading. (72 681 127 692)<br>“You will be contacted within a week.” is no heading. (144 452 312 463) |
 | A heading tag has the wrong level, or its text is no heading or only a part of one. | 1 | [Budget in Brief 2020-21 (1).pdf](https://github.com/worldbank/budget-and-expenditure-documents/blob/5ce0a8966d6ab4ec3d2cfa933060d8a6922ed6b1/Malawi/Budget/Initial/2021/Budget%20in%20Brief%202020-21%20(1).pdf), p. 1 | The only heading is empty. (90 715 93 729) |
-| A list has several list tags, or a list in it is not in its item. | 1 | [GoForOptimization.pdf](https://github.com/pdfcpu/pdfcpu/blob/a21a372de6864eccd9e554df63c7950dfd1a4b47/pkg/testdata/GoForOptimization.pdf), p. 10 | The inner lists are next to the items, not in them. (127 45 683 428) |
-| A list has several list tags, or a list in it is not in its item. | 1 | [RA_CI.pdf](https://github.com/pdfcpu/pdfcpu/blob/a21a372de6864eccd9e554df63c7950dfd1a4b47/pkg/testdata/RA_CI.pdf), p. 5 | The second item of the outer list is a list of its own. (47 656 549 727) |
-| A list has several list tags, or a list in it is not in its item. | 1 | [apl-10001-tyco.pdf](https://github.com/GSA/idmanagement.gov/blob/b52f7abb3180c3b1beee0c088aaca10cf5989e30/docs/apl-10001-tyco.pdf), p. 2 | The inner list is not in the item that it belongs to. (108 500 403 614) |
 | A table has no table tags. | 1 | [RA_CI.pdf](https://github.com/pdfcpu/pdfcpu/blob/a21a372de6864eccd9e554df63c7950dfd1a4b47/pkg/testdata/RA_CI.pdf), p. 5 | The table is one figure. (42 438 570 590) |
 | A table has no table tags. | 1 | [AS APPROVED DB2022_30.11.21.pdf](https://github.com/worldbank/budget-and-expenditure-documents/blob/5ce0a8966d6ab4ec3d2cfa933060d8a6922ed6b1/Kiribati/Budget/Initial/2022/AS%20APPROVED%20DB2022_30.11.21.pdf), p. 55 | The table is a figure with one text. (72 67 767 523) |
 | A table has no table tags. | 1 | [Affidavit_Disclosing_Care_or_Custody_Proceeding.pdf](https://github.com/SuffolkLITLab/massaccess/blob/54cdb25ae2be264f63b069742bd11965c10d4abc/html_output/2021-07-22_17.10/pdfs/Affidavit_Disclosing_Care_or_Custody_Proceeding.pdf), p. 2 | The table of the children is several texts. (100 473 573 670) |
@@ -492,6 +490,8 @@ This is the list for the next rules.
 | Only the look of a text says something that matters. | 1 | [fpki-common-cp-2501.pdf](https://github.com/GSA/idmanagement.gov/blob/b52f7abb3180c3b1beee0c088aaca10cf5989e30/docs/archived/fpki-common-cp-2501.pdf), p. 3 | Only lines through and under the text say what was removed and added. (72 426 542 615) |
 | The header or footer of the page, or something else that nobody needs, is read as text. | 1 | [scotus-transcript-p1.pdf](https://github.com/jsvine/pdfplumber/blob/af4c1b149d736e876197c345a6b0378d17b3d189/tests/pdfs/scotus-transcript-p1.pdf), p. 1 | The page number and the page footer. (264 36 386 69) |
 | The header or footer of the page, or something else that nobody needs, is read as text. | 1 | [PDFBOX-4417-054080.pdf](https://github.com/apache/pdfbox/blob/7cfbd1b7d79eb622f1e97e4f695068f32018c5ca/pdfbox/src/test/resources/input/merge/PDFBOX-4417-054080.pdf), p. 1 | The page header. (54 741 341 747) |
+| A list has several list tags, or a list in it is not in its item. | 1 | [GoForOptimization.pdf](https://github.com/pdfcpu/pdfcpu/blob/a21a372de6864eccd9e554df63c7950dfd1a4b47/pkg/testdata/GoForOptimization.pdf), p. 10 | The inner lists are next to the items, not in them. (127 45 683 428) |
+| A list has several list tags, or a list in it is not in its item. | 1 | [apl-10001-tyco.pdf](https://github.com/GSA/idmanagement.gov/blob/b52f7abb3180c3b1beee0c088aaca10cf5989e30/docs/apl-10001-tyco.pdf), p. 2 | The inner list is not in the item that it belongs to. (108 500 403 614) |
 | A tag has another meaning than its content, or none. | 1 | [complete.pdf](https://github.com/apache/xmlgraphics-fop/blob/4029fff9b470f11e8b7b9ee3dedb28888bf261f8/fop/test/pdf/accessibility/pdf/complete.pdf), p. 5 | The page number is tagged as a quote. (306 201 310 211) |
 | A tag has another meaning than its content, or none. | 1 | [R005_consultazione_ansc.pdf](https://github.com/italia/ansc/blob/852a4564b85a45cdb5f25da24e5df4e18011d619/docs/Caratteristiche_servizi/R005_consultazione_ansc.pdf), p. 1 | The headings, the lists and the table are all in one paragraph. (10 60 832 587) |
 | The tags do not say where a note starts and ends. | 1 | [0000281.pdf](https://github.com/UglyToad/PdfPig/blob/292ccd9c9897ea8fc98c06e2d068505ed7a4b35a/src/UglyToad.PdfPig.Tests/Integration/SpecificTestDocuments/0000281.pdf), p. 1 | The note is a paragraph. (36 316 168 326) |
@@ -520,7 +520,9 @@ Each line is a change that altered a figure. All versions were measured with the
 
 | Date | Change | veraPDF: found of 240 | veraPDF: pass of 195 | Techniques: found of 39 | Techniques: pass of 42 | Documents: also in PAVE, of the clauses that fail in veraPDF | Documents: only in PAVE | Judged places: right ones that are reported | Judged places: wrong ones that are reported | Newest pages: mistakes found at their place | Earlier pages: the same |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 2026-12-31 | locate out-of-order untagged bold headings above earlier-tagged body text | 233 | 181 | 37 | 42 | 2089 of 2157 | 257 | 694 of 694 | 19 of 70 | 126 of 144 | 282 of 364 |
+| 2026-12-31 | Detect indented continuation paragraphs splitting bulleted lists | 233 | 181 | 37 | 42 | 2089 of 2157 | 257 | 696 of 696 | 19 of 70 | 126 of 144 | 284 of 364 |
+| 2026-12-31 | [warn when a figure visually between headings is tagged after the later section](https://github.com/nullptrerror/pave-core/commit/08d2d04) | 233 | 181 | 37 | 42 | 2089 of 2157 | 257 | 695 of 695 | 19 of 70 | 126 of 144 | 283 of 364 |
+| 2026-12-31 | [locate out-of-order untagged bold headings above earlier-tagged body text](https://github.com/nullptrerror/pave-core/commit/1f63130) | 233 | 181 | 37 | 42 | 2089 of 2157 | 257 | 694 of 694 | 19 of 70 | 126 of 144 | 282 of 364 |
 | 2026-12-31 | [detect Div-wrapped and form-interleaved numbered lists as untagged lists](https://github.com/nullptrerror/pave-core/commit/9ed0120) | 233 | 181 | 37 | 42 | 2089 of 2157 | 257 | 694 of 694 | 19 of 70 | 125 of 144 | 282 of 364 |
 | 2026-12-31 | [flag blank spacer paragraphs containing only invisible white background fills](https://github.com/nullptrerror/pave-core/commit/7f12119) | 233 | 181 | 37 | 42 | 2089 of 2157 | 257 | 693 of 693 | 19 of 70 | 124 of 144 | 282 of 364 |
 | 2026-12-31 | [warn when column header paragraphs sit directly above blank TH cells](https://github.com/nullptrerror/pave-core/commit/883f20a) | 233 | 181 | 37 | 42 | 2089 of 2157 | 257 | 693 of 693 | 19 of 70 | 123 of 144 | 282 of 364 |

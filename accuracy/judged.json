@@ -3620,6 +3620,20 @@
         "why": "Unordered sub-list uses Courier New 'o' hollow-circle bullets but declares ListNumbering=LowerAlpha."
       }
     ],
+    "list-tagging/continuation": [
+      {
+        "file": "pdfcpu/pdfcpu/pkg/testdata/RA_CI.pdf",
+        "page": 5,
+        "bounds": [
+          66,
+          691,
+          432,
+          701
+        ],
+        "element": "Document/Article/Story[6]/BODY_COPY[69]",
+        "is": "right"
+      }
+    ],
     "list-tagging/flattened-sublist": [
       {
         "file": "canada-ca/PCTF-CCP/Version1_1/PSP-PCTF-V1.1-Consultation-Draft-FR.pdf",
@@ -5726,6 +5740,15 @@
           443
         ],
         "element": "Document/Article/Story[6]/NormalParagraphStyle[6]/Span/Form[1]",
+        "is": "right"
+      }
+    ],
+    "reading-order/figure-section": [
+      {
+        "file": "pdfcpu/pdfcpu/pkg/testdata/RA_CI.pdf",
+        "page": 5,
+        "bounds": [42, 438, 570, 590],
+        "element": "Document/Article/Figure[3]",
         "is": "right"
       }
     ],
