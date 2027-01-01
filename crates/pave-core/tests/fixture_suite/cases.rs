@@ -2523,6 +2523,33 @@ fixtures! { structure;
         d.para(None, 0, 672.0, "Annual water usage summary for the northern basin.");
         d.finish()
     };
+    "heading-start-empty-only" => "a document whose sole heading element is an empty whitespace H1 above body prose", || {
+        let mut d = Doc::new();
+        let blank = d.elem(None, "H1");
+        d.text(blank, 0, 90.0, 715.0, 12.0, " ");
+        d.para(None, 0, 680.0, "Annual summary of regional water storage across all districts.");
+        d.finish()
+    };
+    "heading-start-empty-controls" => "an empty H1 followed by a visible H2 heading does not trigger heading-start/empty", || {
+        let mut d = Doc::new();
+        let blank = d.elem(None, "H1");
+        d.text(blank, 0, 90.0, 735.0, 12.0, " ");
+        let h2 = d.elem(None, "H2");
+        d.text(h2, 0, 72.0, 700.0, 16.0, "Water Storage Overview");
+        d.para(None, 0, 672.0, "Annual summary of regional water storage across all districts.");
+        d.finish()
+    };
+    "heading-start-figure-heading" => "a sole H1 holding a Figure with alternative text is not empty and stays quiet for heading-start/empty", || {
+        let mut d = Doc::new();
+        let h1 = d.elem(None, "H1");
+        let fig = d.elem(Some(h1), "Figure");
+        d.set(fig, "Alt", text_string("Regional Water Plan"));
+        d.set(fig, "A", dictionary! { "O" => "Layout", "BBox" => rect([72.0, 700.0, 260.0, 732.0]) });
+        let mcid = d.mcid(fig, 0);
+        d.draw(0, &format!("/Figure <</MCID {mcid}>> BDC q 0.1 g 72 700 188 32 re f Q EMC"));
+        d.para(None, 0, 660.0, "Annual summary of regional water storage across all districts.");
+        d.finish()
+    };
     "heading-text-title" => "a title in large type and three headings of its parts in smaller type, all of level 1", || {
         let mut d = basic();
         for (text, y) in [("First part", 620.0), ("Second part", 560.0), ("Third part", 500.0)] { let e = d.elem(None, "H1"); d.text(e, 0, 72.0, y, 16.0, text); d.para(None, 0, y - 20.0, "This is the text of a part."); }
@@ -7119,6 +7146,45 @@ fixtures! { place;
     "notice-running-headers-controls" => "four pages with shifted non-page-number labels in the top margin that must not be flagged as running headers", notices::running_headers_controls;
     "notice-slide-title-continuation-controls" => "eight slides whose top-margin titles carry parenthesized sub-series counters or sit at 28 pt above a single 54 pt Roman numeral callout and smaller body prose", notices::slide_title_continuation_controls;
     "notice-slide-running-header" => "four slides with a smaller repeated top-margin section running header and a bottom footer whose parenthesized total matches the page count", notices::slide_running_header;
+    "notice-two-page-running-header" => "a two-page document repeating an outermost top-margin running header alongside consecutive page numbers 152 and 153", || {
+        let mut d = basic();
+        for (page, num, body) in [
+            (0, 152, "Daily discharge measurements recorded at the upstream gauging station."),
+            (1, 153, "Monthly summary totals compiled for the water year across all stations."),
+        ] {
+            if page > 0 {
+                d.add_page();
+            }
+            let header = d.elem(None, "P");
+            d.text(header, page, 72.0, 752.0, 10.0, "SANTEE RIVER BASIN");
+            d.draw(page, &format!("/Artifact BMC BT /F1 10 Tf 500 752 Td ({num}) Tj ET EMC"));
+            d.para(None, page, 560.0, body);
+        }
+        d.finish()
+    };
+    "notice-two-page-running-header-controls" => "two-page margin look-alikes that must stay quiet: non-exclusive repeated numbers in a footer, year numbers beside a large title, and a Figure logo", || {
+        let mut d = basic();
+        for (page, year, num, body) in [
+            (0, 2025, 1, "First page summary of account terms and schedule of fees."),
+            (1, 2026, 2, "Second page summary of account terms and schedule of fees."),
+        ] {
+            if page > 0 {
+                d.add_page();
+            }
+            let title = d.elem(None, "P");
+            d.text(title, page, 72.0, 752.0, 18.0, "Quarterly Overview");
+            d.draw(page, &format!("/Artifact BMC BT /F1 10 Tf 500 752 Td ({year}) Tj ET EMC"));
+            let logo = d.elem(None, "Figure");
+            d.set(logo, "Alt", text_string("Agency emblem"));
+            d.set(logo, "A", dictionary! { "O" => "Layout", "BBox" => rect([72.0, 724.0, 140.0, 738.0]) });
+            d.text(logo, page, 72.0, 726.0, 10.0, "ACME CORP");
+            d.draw(page, &format!("/Artifact BMC BT /F1 10 Tf 500 726 Td ({num}) Tj ET EMC"));
+            d.para(None, page, 560.0, body);
+            let footer = d.elem(None, "P");
+            d.text(footer, page, 72.0, 30.0, 10.0, "ABN 48 123 123 124");
+        }
+        d.finish()
+    };
     "notice-first-lines" => "pages that begin with the same first line, which is no running header: below another title on each page, and below a running header that is an artifact", notices::same_first_lines;
     "notice-form-copies" => "four copies of a form, whose first line is no running header", notices::copies_of_a_form;
     "notice-scope-contradictory" => "a table with two header rows, of which the second has /Scope /Row, and a row whose header cell has /Scope /Column; a form in a table with an empty data cell", notices::contradictory_scopes;
@@ -7200,6 +7266,59 @@ fixtures! { place;
         ] {
             let p = d.elem(None, "P");
             d.text(p, 0, 100.0, y, 10.0, label);
+        }
+        d.finish()
+    };
+    "reading-order-upwards-image-paras" => "five stacked Div-wrapped paragraphs containing single-line rasterized text images tagged from bottom to top", || {
+        let mut d = basic();
+        let sect = d.elem(None, "Sect");
+        for y in [400.0_f32, 424.0, 448.0, 472.0, 496.0] {
+            let box_el = d.elem(Some(sect), "Div");
+            let p = d.elem(Some(box_el), "P");
+            let mcid = d.mcid(p, 0);
+            d.draw(
+                0,
+                &format!("/P <</MCID {mcid}>> BDC q 90 0 0 14 72 {y} cm BI /W 1 /H 1 /BPC 8 /CS /G ID \x00 EI Q EMC"),
+            );
+        }
+        d.finish()
+    };
+    "reading-order-upwards-image-paras-controls" => "valid image-paragraph layouts that must stay quiet: top-to-bottom stack, upward Figure stack, and tall multi-line image paragraphs", || {
+        let mut d = basic();
+        // Page 1: top-to-bottom stack of single-line image paragraphs.
+        let s1 = d.elem(None, "Sect");
+        for y in [660.0_f32, 636.0, 612.0, 588.0, 564.0] {
+            let box_el = d.elem(Some(s1), "Div");
+            let p = d.elem(Some(box_el), "P");
+            let mcid = d.mcid(p, 0);
+            d.draw(
+                0,
+                &format!("/P <</MCID {mcid}>> BDC q 90 0 0 14 72 {y} cm BI /W 1 /H 1 /BPC 8 /CS /G ID \x00 EI Q EMC"),
+            );
+        }
+        // Page 2: upward stack of Figure elements (not P).
+        let pg2 = d.add_page();
+        let s2 = d.elem(None, "Sect");
+        for (i, y) in [400.0_f32, 424.0, 448.0, 472.0, 496.0].into_iter().enumerate() {
+            let fig = d.elem(Some(s2), "Figure");
+            d.set(fig, "Alt", text_string(&format!("Icon {}", i + 1)));
+            d.set(fig, "A", dictionary! { "O" => "Layout", "BBox" => rect([72.0, y, 162.0, y + 14.0]) });
+            let mcid = d.mcid(fig, pg2);
+            d.draw(
+                pg2,
+                &format!("/Figure <</MCID {mcid}>> BDC q 90 0 0 14 72 {y} cm BI /W 1 /H 1 /BPC 8 /CS /G ID \x00 EI Q EMC"),
+            );
+        }
+        // Page 3: upward stack of tall images (40 pt > 28 pt single-line threshold).
+        let pg3 = d.add_page();
+        let s3 = d.elem(None, "Sect");
+        for y in [300.0_f32, 350.0, 400.0, 450.0, 500.0] {
+            let p = d.elem(Some(s3), "P");
+            let mcid = d.mcid(p, pg3);
+            d.draw(
+                pg3,
+                &format!("/P <</MCID {mcid}>> BDC q 90 0 0 40 72 {y} cm BI /W 1 /H 1 /BPC 8 /CS /G ID \x00 EI Q EMC"),
+            );
         }
         d.finish()
     };

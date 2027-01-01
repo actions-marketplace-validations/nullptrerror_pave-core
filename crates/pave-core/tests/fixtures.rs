@@ -2113,6 +2113,14 @@ fn a_title_has_a_level_of_its_own() {
     assert_eq!(before_h1.len(), 1);
     assert_eq!(before_h1[0]["context"], "First heading found is H2");
     assert_eq!(before_h1[0]["element"]["path"], "Document/H2");
+    // When every heading in the document is blank, heading-start/empty warns on the first one.
+    let empty_only = listed("heading-start/empty", "heading-start-empty-only");
+    assert_eq!(empty_only.len(), 1);
+    assert_eq!(empty_only[0]["element"]["path"], "Document/H1");
+    assert!(listed("heading-start/empty", "heading-start-empty-controls").is_empty());
+    assert!(listed("heading-start/empty", "heading-start-figure-heading").is_empty());
+    assert!(listed("heading-start/empty", "heading-start-after-empty").is_empty());
+    assert!(listed("heading-start/empty", "heading-start-empty-before-h1").is_empty());
 }
 
 /// A paragraph that looks like the headings of a document, or that starts a part in larger or bold
@@ -2937,6 +2945,18 @@ fn what_only_a_person_can_judge_is_a_warning() {
             "Line numbers 1\u{2013}8 (8 tagged in the margin)".to_string()
         )]
     );
+    assert_eq!(
+        contexts("running-header/tagged", "notice-two-page-running-header"),
+        [
+            (1, "On 2 pages: \"SANTEE RIVER BASIN\"".to_string()),
+            (2, "On 2 pages: \"SANTEE RIVER BASIN\"".to_string()),
+        ]
+    );
+    assert!(contexts(
+        "running-header/tagged",
+        "notice-two-page-running-header-controls"
+    )
+    .is_empty());
 }
 
 #[test]
@@ -2992,6 +3012,14 @@ fn a_reversed_reading_order_is_a_warning() {
     assert!(prose_up[0].1.contains("5 consecutive lines"));
     assert!(findings_of("reading-order", "reading-order-upwards-prose-controls").is_empty());
     assert!(findings_of("reading-order", "reading-order-upwards-diagram-controls").is_empty());
+    let img_up = contexts("reading-order/upwards", "reading-order-upwards-image-paras");
+    assert_eq!(img_up.len(), 1, "got {img_up:?}");
+    assert!(img_up[0].1.contains("4 of 4 stacked image-text paragraphs"));
+    assert!(findings_of(
+        "reading-order",
+        "reading-order-upwards-image-paras-controls"
+    )
+    .is_empty());
 }
 
 /// Form fields tagged before their labels or stacked bottom-to-top are warnings pointing to the
